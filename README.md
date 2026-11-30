@@ -121,7 +121,7 @@ The project is structured as follows:
 - [`migrations/`](migrations/) – Mongoose database migration scripts.
 - [`public/`](public/) – Static assets not provided by third-parties.
 - [`src/`](src/) – Application source code (Express routes, utilities, business logic, data models).
-  - Unit tests are in a `__tests__` folder within each source folder.
+  - Unit tests are in a `__test__` folder within each source folder.
 - [`views/`](views/) – Nunjucks templates for all pages and components.
 
 The entry point for the application is [`server.ts`](/server.ts), which sets up the Express server, middleware, and routes.
