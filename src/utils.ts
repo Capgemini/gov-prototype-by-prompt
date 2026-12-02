@@ -380,6 +380,10 @@ export function validateTemplateDataText(
     // injection into prototypes, without affecting Markdown or other text
     templateData = stripHtmlDeep(templateData);
 
+    // Some models add empty trailing questions (e.g. a blank "submit" question).
+    // Remove them and point anything that referenced them to the end of the form.
+    removeBlankTrailingQuestions(templateData);
+
     // Collate further validation errors
     const validationErrors: ValidationError[] = [];
 
@@ -545,6 +549,39 @@ function decodeBasicHtmlEntities(text: string): string {
         .replace(/&quot;/g, '"')
         .replace(/&#39;/g, "'")
         .replace(/&amp;/g, '&');
+}
+
+/**
+ * Remove trailing questions that have no question text (in place), keeping at
+ * least one question. Any next_question_value that pointed at a removed
+ * question is changed to -1 (end of the form).
+ * @param {TemplateData} templateData The template data to clean.
+ */
+function removeBlankTrailingQuestions(templateData: TemplateData): void {
+    const { questions } = templateData;
+    const originalLength = questions.length;
+    while (
+        questions.length > 1 &&
+        // question_text may be missing at runtime, as the model output is untrusted
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+        (questions[questions.length - 1].question_text ?? 'x').trim() === ''
+    ) {
+        questions.pop();
+    }
+    if (questions.length === originalLength) return;
+    for (const question of questions) {
+        if (
+            question.next_question_value !== undefined &&
+            question.next_question_value > questions.length
+        ) {
+            question.next_question_value = -1;
+        }
+        for (const option of question.options_branching ?? []) {
+            if (option.next_question_value > questions.length) {
+                option.next_question_value = -1;
+            }
+        }
+    }
 }
 
 /**

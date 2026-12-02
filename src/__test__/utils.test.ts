@@ -298,7 +298,8 @@ describe('validateTemplateDataText', () => {
                     options_branching: [
                         { next_question_value: -1, text_value: '<i>opt</i>' },
                     ],
-                    question_text: '<script>alert(1)</script>What is your name?',
+                    question_text:
+                        '<script>alert(1)</script>What is your name?',
                 },
             ],
             title: '<img src=x onerror=alert(1)>Form Title',
@@ -445,6 +446,57 @@ describe('validateTemplateDataText', () => {
         expect(result.questions[2].options_branching).toBeUndefined();
         expect(result.questions[3].options).toBeDefined();
         expect(result.questions[3].options_branching).toBeUndefined();
+    });
+
+    it('removes blank trailing questions and redirects references to them', () => {
+        const json = JSON.stringify({
+            questions: [
+                {
+                    answer_type: 'text',
+                    next_question_value: 2,
+                    question_text: 'Name?',
+                },
+                {
+                    answer_type: 'branching_choice',
+                    options_branching: [
+                        { next_question_value: 3, text_value: 'Option 1' },
+                        { next_question_value: -1, text_value: 'Option 2' },
+                    ],
+                    question_text: 'Choose',
+                },
+                {
+                    answer_type: 'text',
+                    next_question_value: -1,
+                    question_text: 'Last',
+                },
+                {
+                    answer_type: 'text',
+                    next_question_value: -1,
+                    question_text: '  ',
+                },
+            ],
+        });
+        const result = validateTemplateDataText(json, baseSchema);
+        expect(result.questions).toHaveLength(3);
+        expect(result.questions[2].question_text).toBe('Last');
+
+        const json2 = JSON.stringify({
+            questions: [
+                {
+                    answer_type: 'text',
+                    next_question_value: 2,
+                    question_text: 'Name?',
+                },
+                {
+                    answer_type: 'text',
+                    next_question_value: -1,
+                    question_text: '',
+                },
+            ],
+        });
+        const result2 = validateTemplateDataText(json2, baseSchema);
+        expect(result2.questions).toHaveLength(1);
+        expect(result2.questions[0].next_question_value).toBe(-1);
     });
 
     it('removes next_question_value property for branching_choice questions', () => {
