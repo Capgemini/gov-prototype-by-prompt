@@ -36,6 +36,10 @@ Please ensure that the prettier and the ESLint plugins have been installed for y
 - Lint with fixes if applicable `npm run lint:fix`
 - Format and autofix with prettier `npm run format`
 
+### Client-side JavaScript
+
+The client-side validation script for prototypes is written in TypeScript at `src/client/form.ts`. Do not edit `public/js/form.js` directly. After changing the source, run `npm run build:client` to regenerate it and commit both files; a unit test fails if they are out of sync.
+
 ### Accessibility
 
 We use the [Axe accessibility devtools extension](https://chromewebstore.google.com/detail/axe-devtools-web-accessib/lhdoppojpmngadmnindnejefpokejbdd) to check for and resolve any accessibility issues in the UI.
