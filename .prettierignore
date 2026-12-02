@@ -3,3 +3,4 @@ dist
 node_modules
 *md
 tsconfig.json
+public/js/form.js

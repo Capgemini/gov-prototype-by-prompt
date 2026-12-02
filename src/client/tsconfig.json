@@ -1,0 +1,15 @@
+{
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "target": "es2022",
+        "lib": ["es2022", "dom", "dom.iterable"],
+        "module": "es2022",
+        "types": [],
+        "rootDir": "./",
+        "outDir": "../../public/js",
+        "sourceMap": false,
+        "removeComments": false
+    },
+    "include": ["./**/*.ts"],
+    "exclude": []
+}
