@@ -58,7 +58,7 @@
         "evals": "jest --config=evals/jest.config.ts"
     },
     "dependencies": {
-        "@azure/monitor-opentelemetry-exporter": "~1.0.0-beta.32",
+        "@azure/monitor-opentelemetry-exporter": "~1.0.0-beta.47",
         "@opentelemetry/api": "~1.9.1",
         "@opentelemetry/instrumentation-express": "~0.71.1",
         "@opentelemetry/instrumentation-http": "~0.223.1",
