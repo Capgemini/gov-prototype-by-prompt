@@ -39,4 +39,13 @@ export default defineConfig([
             '@typescript-eslint/no-empty-object-type': 'off',
         },
     },
+    {
+        // Mongoose schema definitions pass plain option objects where the
+        // typings expect SchemaTypeOptions (a class); this is the documented
+        // usage, so the rule only produces false positives here.
+        files: ['src/types/schemas/**/*.ts'],
+        rules: {
+            '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
+        },
+    },
 ]);

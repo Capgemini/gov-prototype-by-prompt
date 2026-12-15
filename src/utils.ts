@@ -175,6 +175,27 @@ export function getFormSchemaForJsonInputValidation(
 }
 
 /**
+ * Create a jsonschema ValidationError instance from plain field values.
+ * @param {Pick<ValidationError, 'argument' | 'instance' | 'message' | 'name' | 'path' | 'property' | 'schema' | 'stack'>} fields the error fields.
+ * @returns {ValidationError} a ValidationError instance with the given fields.
+ */
+function createValidationError(
+    fields: Pick<
+        ValidationError,
+        | 'argument'
+        | 'instance'
+        | 'message'
+        | 'name'
+        | 'path'
+        | 'property'
+        | 'schema'
+        | 'stack'
+    >
+): ValidationError {
+    return Object.assign(new ValidationError(), fields);
+}
+
+/**
  * Get the version of the HMRC frontend assets.
  * This reads the VERSION.txt file from the HMRC frontend package.
  * If the file does not exist, it throws an error.
@@ -430,16 +451,18 @@ export function validateTemplateDataText(
                 (!question.options_branching ||
                     question.options_branching.length === 0))
         ) {
-            validationErrors.push({
-                argument: undefined,
-                instance: question,
-                message: `must have at least one ${question.answer_type} option`,
-                name: 'required',
-                path: ['questions', index],
-                property: `instance.questions[${String(index)}]`,
-                schema: {},
-                stack: `instance.questions[${String(index)}] must have at least one ${question.answer_type} option`,
-            });
+            validationErrors.push(
+                createValidationError({
+                    argument: undefined,
+                    instance: question,
+                    message: `must have at least one ${question.answer_type} option`,
+                    name: 'required',
+                    path: ['questions', index],
+                    property: `instance.questions[${String(index)}]`,
+                    schema: {},
+                    stack: `instance.questions[${String(index)}] must have at least one ${question.answer_type} option`,
+                })
+            );
         }
 
         // Get the valid values for next_question_value
@@ -469,20 +492,22 @@ export function validateTemplateDataText(
             (question.next_question_value === undefined ||
                 !validNextQuestionValues.has(question.next_question_value))
         ) {
-            validationErrors.push({
-                argument: undefined,
-                instance: question,
-                message: `must be one of ${Array.from(
-                    validNextQuestionValues
-                ).join(', ')}, not ${String(question.next_question_value)}`,
-                name: 'invalid',
-                path: ['questions', index],
-                property: `instance.questions[${String(index)}].next_question_value`,
-                schema: {},
-                stack: `instance.questions[${String(index)}].next_question_value must be one of ${Array.from(
-                    validNextQuestionValues
-                ).join(', ')}, not ${String(question.next_question_value)}`,
-            });
+            validationErrors.push(
+                createValidationError({
+                    argument: undefined,
+                    instance: question,
+                    message: `must be one of ${Array.from(
+                        validNextQuestionValues
+                    ).join(', ')}, not ${String(question.next_question_value)}`,
+                    name: 'invalid',
+                    path: ['questions', index],
+                    property: `instance.questions[${String(index)}].next_question_value`,
+                    schema: {},
+                    stack: `instance.questions[${String(index)}].next_question_value must be one of ${Array.from(
+                        validNextQuestionValues
+                    ).join(', ')}, not ${String(question.next_question_value)}`,
+                })
+            );
         }
 
         // Throw an error if the next_question_value for branching questions is invalid
@@ -491,29 +516,31 @@ export function validateTemplateDataText(
                 question.options_branching ?? []
             ).entries()) {
                 if (!validNextQuestionValues.has(option.next_question_value)) {
-                    validationErrors.push({
-                        argument: undefined,
-                        instance: option,
-                        message: `must be one of ${Array.from(
-                            validNextQuestionValues
-                        ).join(
-                            ', '
-                        )}, not ${String(option.next_question_value)}`,
-                        name: 'invalid',
-                        path: [
-                            'questions',
-                            index,
-                            'options_branching',
-                            optionIndex,
-                        ],
-                        property: `instance.questions[${String(index)}].options_branching[${String(optionIndex)}]`,
-                        schema: {},
-                        stack: `instance.questions[${String(index)}].options_branching[${String(optionIndex)}] must be one of ${Array.from(
-                            validNextQuestionValues
-                        ).join(
-                            ', '
-                        )}, not ${String(option.next_question_value)}`,
-                    });
+                    validationErrors.push(
+                        createValidationError({
+                            argument: undefined,
+                            instance: option,
+                            message: `must be one of ${Array.from(
+                                validNextQuestionValues
+                            ).join(
+                                ', '
+                            )}, not ${String(option.next_question_value)}`,
+                            name: 'invalid',
+                            path: [
+                                'questions',
+                                index,
+                                'options_branching',
+                                optionIndex,
+                            ],
+                            property: `instance.questions[${String(index)}].options_branching[${String(optionIndex)}]`,
+                            schema: {},
+                            stack: `instance.questions[${String(index)}].options_branching[${String(optionIndex)}] must be one of ${Array.from(
+                                validNextQuestionValues
+                            ).join(
+                                ', '
+                            )}, not ${String(option.next_question_value)}`,
+                        })
+                    );
                 }
             }
         }

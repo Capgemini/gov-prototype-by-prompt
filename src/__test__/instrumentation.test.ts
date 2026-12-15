@@ -1,17 +1,15 @@
 const setLogLevelMock = jest.fn();
 const registerInstrumentationsMock = jest.fn();
-const setGlobalMeterProviderMock = jest.fn();
-const registerTracerProviderMock = jest.fn();
+const setGlobalTracerProviderMock = jest.fn();
 jest.doMock('@azure/logger', () => ({
     setLogLevel: setLogLevelMock,
 }));
 jest.doMock('@azure/monitor-opentelemetry-exporter', () => ({
-    AzureMonitorMetricExporter: jest.fn().mockImplementation(() => ({})),
     AzureMonitorTraceExporter: jest.fn().mockImplementation(() => ({})),
 }));
 jest.doMock('@opentelemetry/api', () => ({
-    metrics: {
-        setGlobalMeterProvider: setGlobalMeterProviderMock,
+    trace: {
+        setGlobalTracerProvider: setGlobalTracerProviderMock,
     },
 }));
 jest.doMock('@opentelemetry/instrumentation', () => ({
@@ -37,25 +35,15 @@ jest.doMock('@opentelemetry/instrumentation-http', () => ({
 jest.doMock('@opentelemetry/resources', () => ({
     resourceFromAttributes: jest.fn(),
 }));
-jest.doMock('@opentelemetry/sdk-metrics', () => ({
-    MeterProvider: jest.fn().mockImplementation(() => ({
-        getMeter: jest.fn(),
-    })),
-    PeriodicExportingMetricReader: jest.fn().mockImplementation(() => ({
-        collect: jest.fn(),
-    })),
-}));
 jest.doMock('@opentelemetry/sdk-node', () => ({
     NodeSDK: jest.fn().mockImplementation(() => ({
         start: jest.fn(),
         stop: jest.fn(),
     })),
 }));
-jest.doMock('@opentelemetry/sdk-trace-node', () => ({
+jest.doMock('@opentelemetry/sdk-trace', () => ({
     BatchSpanProcessor: jest.fn(),
-    NodeTracerProvider: jest.fn().mockImplementation(() => ({
-        register: registerTracerProviderMock,
-    })),
+    TracerProvider: jest.fn().mockImplementation(() => ({})),
 }));
 
 const OLD_ENV = { ...process.env };
@@ -101,15 +89,7 @@ describe('instrumentation.ts', () => {
         process.env.APPLICATIONINSIGHTS_CONNECTION_STRING =
             'fakeConnectionString';
         await import('../instrumentation');
-        expect(registerTracerProviderMock).toHaveBeenCalled();
-    });
-
-    it('sets global meter provider', async () => {
-        process.env.NODE_ENV = 'production';
-        process.env.APPLICATIONINSIGHTS_CONNECTION_STRING =
-            'fakeConnectionString';
-        await import('../instrumentation');
-        expect(setGlobalMeterProviderMock).toHaveBeenCalled();
+        expect(setGlobalTracerProviderMock).toHaveBeenCalled();
     });
 
     it('sets log level for Azure', async () => {

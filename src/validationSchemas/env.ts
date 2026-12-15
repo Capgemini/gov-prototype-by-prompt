@@ -9,7 +9,7 @@ const ENVS: readonly [string, ...string[]] = [
 const trueFalseString = z
     .string()
     .refine((val) => ['false', 'true'].includes(val.trim().toLowerCase()), {
-        message: "Must be 'true' or 'false' (case insensitive)",
+        error: "Must be 'true' or 'false' (case insensitive)",
     });
 
 export const envVarSchema = z

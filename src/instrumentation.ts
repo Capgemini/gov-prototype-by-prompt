@@ -1,9 +1,6 @@
 import { setLogLevel } from '@azure/logger';
-import {
-    AzureMonitorMetricExporter,
-    AzureMonitorTraceExporter,
-} from '@azure/monitor-opentelemetry-exporter';
-import { metrics } from '@opentelemetry/api';
+import { AzureMonitorTraceExporter } from '@azure/monitor-opentelemetry-exporter';
+import { trace } from '@opentelemetry/api';
 import { registerInstrumentations } from '@opentelemetry/instrumentation';
 import {
     ExpressInstrumentation,
@@ -11,15 +8,8 @@ import {
 } from '@opentelemetry/instrumentation-express';
 import { HttpInstrumentation } from '@opentelemetry/instrumentation-http';
 import { resourceFromAttributes } from '@opentelemetry/resources';
-import {
-    MeterProvider,
-    PeriodicExportingMetricReader,
-} from '@opentelemetry/sdk-metrics';
 import { NodeSDK } from '@opentelemetry/sdk-node';
-import {
-    BatchSpanProcessor,
-    NodeTracerProvider,
-} from '@opentelemetry/sdk-trace-node';
+import { BatchSpanProcessor, TracerProvider } from '@opentelemetry/sdk-trace';
 import { ATTR_SERVICE_NAME } from '@opentelemetry/semantic-conventions';
 import 'dotenv/config';
 
@@ -45,13 +35,14 @@ if (nodeEnv === 'production' && connectionString) {
         connectionString,
     });
 
-    // Create and configure the Node Tracer provider
-    const tracerProvider = new NodeTracerProvider({
+    // Create and configure the tracer provider
+    const tracerProvider = new TracerProvider({
         resource: resourceFromAttributes({
             [ATTR_SERVICE_NAME]: 'gov-prototype-by-prompt',
         }),
         spanProcessors: [
-            new BatchSpanProcessor(traceExporter, {
+            new BatchSpanProcessor({
+                exporter: traceExporter,
                 exportTimeoutMillis: 15000,
                 maxQueueSize: 1000,
             }),
@@ -59,23 +50,7 @@ if (nodeEnv === 'production' && connectionString) {
     });
 
     // Register Tracer Provider as global
-    tracerProvider.register();
-
-    // Add the exporter into the MetricReader and register it with the MeterProvider
-    const metricExporter = new AzureMonitorMetricExporter({
-        connectionString,
-    });
-
-    const metricReaderOptions = {
-        exporter: metricExporter,
-    };
-    const metricReader = new PeriodicExportingMetricReader(metricReaderOptions);
-    const meterProvider = new MeterProvider({
-        readers: [metricReader],
-    });
-
-    // Register Meter Provider as global
-    metrics.setGlobalMeterProvider(meterProvider);
+    trace.setGlobalTracerProvider(tracerProvider);
 
     // Set the log level for Azure
     setLogLevel('warning');

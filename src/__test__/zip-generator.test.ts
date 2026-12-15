@@ -4,26 +4,27 @@ import * as fs from 'node:fs';
 import exampleLlmResponse from '../../data/example-llm-response.json';
 import { PrototypeDesignSystemsType, TemplateData } from '../types';
 
+/**
+ * Create a minimal mock of a directory entry.
+ * @param {string} name the entry name.
+ * @param {boolean} isDirectory whether the entry is a directory.
+ * @returns {fs.Dirent} the mock directory entry.
+ */
+function mockDirent(name: string, isDirectory: boolean): fs.Dirent {
+    const entry: Pick<fs.Dirent, 'isDirectory' | 'isFile' | 'name'> = {
+        isDirectory: () => isDirectory,
+        isFile: () => !isDirectory,
+        name,
+    };
+    return entry as unknown as fs.Dirent;
+}
+
 // Mocking the assets directory structure
 const firstAssetFiles: fs.Dirent[] = [
-    {
-        isDirectory: () => false,
-        isFile: () => true,
-        name: 'manifest.json',
-    } as fs.Dirent,
-    {
-        isDirectory: () => true,
-        isFile: () => false,
-        name: 'fonts',
-    } as fs.Dirent,
+    mockDirent('manifest.json', false),
+    mockDirent('fonts', true),
 ];
-const secondAssetFiles: fs.Dirent[] = [
-    {
-        isDirectory: () => false,
-        isFile: () => true,
-        name: 'fonts/font.woff',
-    } as fs.Dirent,
-];
+const secondAssetFiles: fs.Dirent[] = [mockDirent('fonts/font.woff', false)];
 
 describe('buildZipOfForm', () => {
     const exampleTemplateData = exampleLlmResponse as TemplateData;
