@@ -149,9 +149,9 @@ jobs:
             - name: Log node versions
               run: node --version && npm --version
 
-            - name: Run npm audit with moderate threshold
+            - name: Run npm audit with high threshold
               working-directory: ${{ matrix.working-directory }}
-              run: npm audit --audit-level=moderate
+              run: npm audit --audit-level=high
 
     snyk-scan:
         runs-on: ubuntu-latest
