@@ -1,4 +1,4 @@
-import opentelemetry from '@opentelemetry/api';
+import opentelemetry, { Span } from '@opentelemetry/api';
 import { NextFunction, Request, Response } from 'express';
 import { ValidatorResultError } from 'jsonschema';
 import mongoose from 'mongoose';
@@ -18,6 +18,24 @@ import {
 const logUserIdInAzureAppInsights =
     getEnvironmentVariables().LOG_USER_ID_IN_AZURE_APP_INSIGHTS;
 
+// The HTTP server span for each request. Route-level handlers (including
+// verifyUser) run inside their own Express handler span, so the active span
+// there is a child span. App Insights reads custom dimensions on the request
+// from the server span, so the user ID must be set on that one too.
+const requestSpans = new WeakMap<object, Span>();
+
+/**
+ * Sets the user ID on the active span and on the request's HTTP server span.
+ */
+const setUserIdOnSpans = (req: Request, userId: string) => {
+    if (!logUserIdInAzureAppInsights) return;
+    const activeSpan = opentelemetry.trace.getActiveSpan();
+    activeSpan?.setAttribute('user.id', userId);
+    const requestSpan = requestSpans.get(req);
+    if (requestSpan && requestSpan !== activeSpan)
+        requestSpan.setAttribute('user.id', userId);
+};
+
 /**
  * Middleware to attach request data to the Nunjucks environment.
  * Also sets anonymous user and body attributes on the active OpenTelemetry span.
@@ -32,6 +50,7 @@ export const attachRequestData = (
     // Set anonymous user attributes on the active OpenTelemetry span
     const activeSpan = opentelemetry.trace.getActiveSpan();
     if (activeSpan) {
+        requestSpans.set(req, activeSpan);
         if (logUserIdInAzureAppInsights) {
             // Log an anonymous user, will be replaced in verifyUser
             activeSpan.setAttribute('user.id', 'anonymous');
@@ -90,9 +109,7 @@ export const verifyLivePrototype = async (
 
     // Attach the user to the tracing span if they exist
     if (user) {
-        const activeSpan = opentelemetry.trace.getActiveSpan();
-        if (activeSpan && logUserIdInAzureAppInsights)
-            activeSpan.setAttribute('user.id', user.id);
+        setUserIdOnSpans(req, user.id);
         if (user.isActive) {
             req.user = user;
             res.locals.currentUser = user;
@@ -240,9 +257,7 @@ export const verifyUser = async (
 
     if (user) {
         // If the user is found
-        const activeSpan = opentelemetry.trace.getActiveSpan();
-        if (activeSpan && logUserIdInAzureAppInsights)
-            activeSpan.setAttribute('user.id', user.id);
+        setUserIdOnSpans(req, user.id);
 
         // Only continue if the user is active
         if (user.isActive) {
@@ -297,9 +312,7 @@ export const verifyAdminUser = async (
 
     if (user) {
         // If the user is found
-        const activeSpan = opentelemetry.trace.getActiveSpan();
-        if (activeSpan && logUserIdInAzureAppInsights)
-            activeSpan.setAttribute('user.id', user.id);
+        setUserIdOnSpans(req, user.id);
 
         // Stop if the user is deactivated
         if (!user.isActive) {
