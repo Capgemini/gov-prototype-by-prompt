@@ -17,11 +17,11 @@
         "express-session": "~1.19.0",
         "govuk-frontend": "~6.6.0",
         "govuk-markdown": "~0.8.0",
-        "hmrc-frontend": "~7.50.0",
+        "hmrc-frontend": "~7.52.0",
         "marked": "~18.4.1",
         "moment": "~2.31.0",
         "nunjucks": "~3.2.4",
-        "tsx": "~4.23.15"
+        "tsx": "~4.23.16"
     },
     "devDependencies": {
         "@types/body-parser": "~2.2.0",
