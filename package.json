@@ -51,6 +51,7 @@
         "test:e2e": "npx playwright test --config ./config/playwright/playwright.config.ts",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
+        "typecheck": "tsc --noEmit",
         "format": "prettier --write .",
         "db:start": "docker-compose up -d",
         "db:stop": "docker-compose down",
@@ -108,6 +109,7 @@
         "@types/nunjucks": "~3.2.7",
         "@types/sanitize-html": "^2.16.2",
         "@types/supertest": "~7.2.1",
+        "@typescript/native": "npm:typescript@~7.1.2",
         "cspell": "~10.7.0",
         "eslint": "~10.17.0",
         "eslint-config-prettier": "~10.2.0",
@@ -122,11 +124,12 @@
         "supertest": "~7.3.2",
         "ts-jest": "~29.4.15",
         "ts-node": "~10.9.2",
-        "typescript": "~6.0.3",
+        "typescript": "npm:@typescript/typescript6@~6.0.2",
         "typescript-eslint": "~8.76.0",
         "undici": "~8.14.1"
     },
     "overrides": {
-        "esbuild": "^0.28.1"
+        "minimatch": "^11.0.8",
+        "glob": "^14.0.6"
     }
 }
