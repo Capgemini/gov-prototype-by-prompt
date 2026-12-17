@@ -64,6 +64,31 @@ jobs:
             - name: Run ESLint
               run: npm run lint -- --max-warnings=0
 
+    typecheck:
+        needs: setup
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - name: Cache node modules
+              id: cache-node-modules
+              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: node_modules
+                  key: ${{ runner.os }}-node-modules-${{ hashFiles('**/package-lock.json') }}
+            - name: Set up Node.js
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version-file: package.json
+            - name: Upgrade npm to v11
+              run: npm install -g "npm@>=11.6.4 <12"
+            - name: Install dependencies
+              if: steps.cache-node-modules.outputs.cache-hit != 'true'
+              run: npm ci --ignore-scripts
+
+            - name: Run type check
+              run: npm run typecheck
+
     jest-unit-tests:
         needs: setup
         runs-on: ubuntu-latest

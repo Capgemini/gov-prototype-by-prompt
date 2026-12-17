@@ -51,6 +51,7 @@
         "test:e2e": "npx playwright test --config ./config/playwright/playwright.config.ts",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
+        "typecheck": "tsc --noEmit",
         "format": "prettier --write .",
         "db:start": "docker-compose up -d",
         "db:stop": "docker-compose down",
