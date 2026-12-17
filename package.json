@@ -80,7 +80,7 @@
         "govuk-frontend": "~6.6.0",
         "govuk-markdown": "~0.8.0",
         "helmet": "~8.3.0",
-        "hmrc-frontend": "~7.50.0",
+        "hmrc-frontend": "~7.52.0",
         "html-format": "~1.1.7",
         "jsonschema": "~1.5.0",
         "marked": "~18.4.1",
@@ -91,7 +91,7 @@
         "openai": "~7.74.0",
         "sanitize-html": "^2.18.2",
         "ts-migrate-mongoose": "~5.4.0",
-        "tsx": "~4.23.13",
+        "tsx": "~4.23.16",
         "zod": "~4.6.7"
     },
     "devDependencies": {
@@ -118,12 +118,12 @@
         "mongodb-memory-server": "~12.0.0",
         "node-mocks-http": "~1.18.1",
         "nodemon": "~3.1.14",
-        "prettier": "~3.10.2",
+        "prettier": "~3.10.3",
         "supertest": "~7.3.2",
         "ts-jest": "~29.4.15",
         "ts-node": "~10.9.2",
         "typescript": "~6.0.3",
-        "typescript-eslint": "~8.75.0",
+        "typescript-eslint": "~8.76.0",
         "undici": "~8.14.1"
     },
     "overrides": {
