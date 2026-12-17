@@ -129,6 +129,7 @@
         "undici": "~8.14.1"
     },
     "overrides": {
-        "esbuild": "^0.28.1"
+        "minimatch": "^11.0.8",
+        "glob": "^14.0.6"
     }
 }
