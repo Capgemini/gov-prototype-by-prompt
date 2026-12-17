@@ -88,7 +88,7 @@
         "moment": "~2.31.0",
         "mongoose": "~9.13.4",
         "nunjucks": "~3.2.4",
-        "openai": "~6.45.0",
+        "openai": "~7.74.0",
         "sanitize-html": "^2.18.2",
         "ts-migrate-mongoose": "~5.4.0",
         "tsx": "~4.23.13",
