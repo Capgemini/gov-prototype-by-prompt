@@ -25,6 +25,25 @@ describe('getCheckAnswersFooter', () => {
         expect(result).toContain('Accept and send');
         expect(result).toContain('By submitting this form you are confirming');
     });
+
+    it.each([true, false])(
+        'includes the CSRF token field only when requested (includeCsrfToken=%s)',
+        (includeCsrfToken) => {
+            const result = getCheckAnswersFooter(
+                'my-prototype',
+                includeCsrfToken
+            );
+            expect(
+                result.includes(
+                    '<input type="hidden" name="_csrf" value="{{ csrfToken }}">'
+                )
+            ).toBe(includeCsrfToken);
+        }
+    );
+
+    it('does not include the CSRF token field by default', () => {
+        expect(getCheckAnswersFooter('my-prototype')).not.toContain('_csrf');
+    });
 });
 
 describe('getCheckAnswersHeader', () => {
@@ -142,6 +161,21 @@ describe('getQuestionHeader', () => {
         expect(result).toContain(detailedExplanation.question_title);
         expect(result).toContain(detailedExplanation.explanation_text);
     });
+
+    it.each([true, false, undefined])(
+        'includes the CSRF token field only when requested (includeCsrfToken=%s)',
+        (includeCsrfToken) => {
+            const result = getQuestionHeader({
+                ...baseOptions,
+                includeCsrfToken,
+            });
+            expect(
+                result.includes(
+                    '<input type="hidden" name="_csrf" value="{{ csrfToken }}">'
+                )
+            ).toBe(includeCsrfToken === true);
+        }
+    );
 });
 
 describe('getStartPage', () => {

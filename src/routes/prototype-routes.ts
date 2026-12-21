@@ -652,10 +652,13 @@ export function handlePrototypeSubmitQuestion(
     // Check if liveData is present in the session
     req.session.liveData ??= {};
 
-    // Update the liveData for the prototypeId with the request body
+    // Update the liveData for the prototypeId with the request body,
+    // excluding the CSRF token
+    const answers = { ...req.body };
+    delete answers._csrf;
     req.session.liveData[prototypeId] = {
         ...req.session.liveData[prototypeId],
-        ...req.body,
+        ...answers,
     };
 
     // Validate the question page number
@@ -763,7 +766,12 @@ export function renderPrototypePage(
     if (page === 'start') {
         pageContent = generateStartPage(prototypeData.json, urlPrefix);
     } else if (page === 'check-answers') {
-        pageContent = generateCheckAnswersPage(prototypeData.json, urlPrefix);
+        pageContent = generateCheckAnswersPage(
+            prototypeData.json,
+            urlPrefix,
+            undefined,
+            true
+        );
     } else if (page === 'confirmation') {
         // Reset live data and history on confirmation
         req.session.liveData[prototypeId] = {};
@@ -774,7 +782,8 @@ export function renderPrototypePage(
         pageContent = generateQuestionPage(
             prototypeData.json,
             urlPrefix,
-            questionIndex
+            questionIndex,
+            true
         );
     }
 
@@ -816,6 +825,7 @@ export function renderPrototypePage(
             pageContent.replace('{% extends "form-base.njk" %}', baseTemplate),
             {
                 backLinkHref: backLinkHref,
+                csrfToken: res.locals.csrfToken as string | undefined,
                 data: req.session.liveData[prototypeId] ?? {},
             }
         )

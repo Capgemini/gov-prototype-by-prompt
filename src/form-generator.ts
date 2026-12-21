@@ -40,12 +40,15 @@ export function generateBasePage(
  * Generate the check answers page for the multi-page form.
  * @param {TemplateData} data The template data representing the form structure.
  * @param {string} urlPrefix The URL prefix for the prototype, typically the prototype ID.
+ * @param {string[]} [seenQuestions] The questions the user has seen, if only those should be shown.
+ * @param {boolean} [includeCsrfToken] Whether to include a hidden CSRF token field in the form.
  * @returns {string} The Nunjucks HTML string for the check answers page.
  */
 export function generateCheckAnswersPage(
     data: TemplateData,
     urlPrefix: string,
-    seenQuestions?: string[]
+    seenQuestions?: string[],
+    includeCsrfToken = false
 ): string {
     const formFields: TemplateField[] = data.questions;
     const macroOptions: CheckAnswersMacroOptions = { rows: [] };
@@ -119,7 +122,7 @@ export function generateCheckAnswersPage(
     return formatHtml(
         `${getCheckAnswersHeader(
             data.title
-        )}\n{{ govukSummaryList(${objectToJSFormat(macroOptions)}) }}\n${getCheckAnswersFooter(urlPrefix)}`
+        )}\n{{ govukSummaryList(${objectToJSFormat(macroOptions)}) }}\n${getCheckAnswersFooter(urlPrefix, includeCsrfToken)}`
     );
 }
 
@@ -137,12 +140,14 @@ export function generateConfirmationPage(data: TemplateData): string {
  * @param {TemplateData} data The template data representing the form structure.
  * @param {string} urlPrefix The URL prefix for the prototype, typically the prototype ID.
  * @param {number} questionIndex The question index to generate, starting from 0.
+ * @param {boolean} [includeCsrfToken] Whether to include a hidden CSRF token field in the form.
  * @returns {string} The Nunjucks HTML string for the specified question page.
  */
 export function generateQuestionPage(
     data: TemplateData,
     urlPrefix: string,
-    questionIndex: number
+    questionIndex: number,
+    includeCsrfToken = false
 ): string {
     // Check that the question number is valid
     if (
@@ -159,6 +164,7 @@ export function generateQuestionPage(
     const questionHeaderOptions: QuestionHeaderOptions = {
         detailedExplanation: data.questions[questionIndex].detailed_explanation,
         formAction: formAction,
+        includeCsrfToken: includeCsrfToken,
         questionNumber: questionIndex + 1,
         questionTitle: data.questions[questionIndex].question_text,
         showProgressIndicators: data.show_progress_indicators,

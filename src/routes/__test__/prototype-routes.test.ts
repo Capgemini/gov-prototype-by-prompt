@@ -917,6 +917,20 @@ describe('handlePrototypeSubmitQuestion', () => {
         }
     );
 
+    it('should not store the CSRF token in liveData', () => {
+        const request = httpMocks.createRequest({
+            ...defaultRequest,
+            body: { _csrf: 'token', 'question-1': 'value' },
+        });
+        const response = httpMocks.createResponse();
+
+        handlePrototypeSubmitQuestion(request, response);
+
+        expect(request.session.liveData?.[prototypeData1.id]).toEqual({
+            'question-1': 'value',
+        });
+    });
+
     it.each([
         ['question-1', true],
         ['question-2', true],
@@ -1087,13 +1101,20 @@ describe('renderPrototypePage', () => {
         });
         const response = httpMocks.createResponse();
 
+        response.locals.csrfToken = 'csrf-token';
+
         renderPrototypePage(request, response);
 
-        expect(generateQuestionPageMock).toHaveBeenCalled();
+        expect(generateQuestionPageMock).toHaveBeenCalledWith(
+            prototypeData1.json,
+            `prototype/${prototypeData1.id}`,
+            0,
+            true
+        );
         expect(generateBasePageMock).toHaveBeenCalled();
         expect(nunjucksRenderStringMock).toHaveBeenCalledWith(
             expect.stringContaining('question-page-content'),
-            expect.any(Object)
+            expect.objectContaining({ csrfToken: 'csrf-token' })
         );
         expect(response._getData()).toBe('rendered-html');
     });
@@ -1107,7 +1128,12 @@ describe('renderPrototypePage', () => {
 
         renderPrototypePage(request, response);
 
-        expect(generateCheckAnswersPageMock).toHaveBeenCalled();
+        expect(generateCheckAnswersPageMock).toHaveBeenCalledWith(
+            prototypeData1.json,
+            `prototype/${prototypeData1.id}`,
+            undefined,
+            true
+        );
         expect(generateBasePageMock).toHaveBeenCalled();
         expect(nunjucksRenderStringMock).toHaveBeenCalledWith(
             expect.stringContaining('check-answers-content'),
