@@ -60,6 +60,7 @@
     },
     "dependencies": {
         "@azure/monitor-opentelemetry-exporter": "~1.0.0-beta.48",
+        "@dr.pogodin/csurf": "~1.18.2",
         "@opentelemetry/api": "~1.10.0",
         "@opentelemetry/instrumentation": "~0.302.0",
         "@opentelemetry/instrumentation-express": "~0.74.1",
