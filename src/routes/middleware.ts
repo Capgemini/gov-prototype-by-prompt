@@ -12,6 +12,7 @@ import { IPrototypeData } from '../types/schemas/prototype-schema';
 import { IUser } from '../types/schemas/user-schema';
 import {
     getEnvironmentVariables,
+    isScriptRequest,
     prepareJsonValidationErrorMessage,
 } from '../utils';
 
@@ -143,7 +144,7 @@ export const verifyLivePrototype = async (
         }
 
         // Send the response
-        if (secFetchDest === 'empty') {
+        if (isScriptRequest(req)) {
             res.status(status).json({ message });
         } else {
             res.status(status).render(render, {
@@ -201,7 +202,7 @@ export const verifyLivePrototype = async (
     }
 
     // Send the response
-    if (secFetchDest === 'empty') {
+    if (isScriptRequest(req)) {
         res.status(status).json({ message });
     } else {
         res.status(status).render(render, {
@@ -226,7 +227,7 @@ export const verifyPrototype = async (
         !(await canUserAccessPrototype(user.id, prototypeData.id))
     ) {
         const secFetchDest = req.header('sec-fetch-dest');
-        if (secFetchDest === 'empty') {
+        if (isScriptRequest(req)) {
             res.status(404).json({ message: 'Prototype not found' });
             return;
         }
@@ -266,7 +267,7 @@ export const verifyUser = async (
             next();
             return;
         } else {
-            if (secFetchDest === 'empty') {
+            if (isScriptRequest(req)) {
                 res.status(403).json({
                     message: 'Your account has been deactivated',
                 });
@@ -284,7 +285,7 @@ export const verifyUser = async (
             res.redirect('/user/sign-in'); // Redirect to sign in if on homepage
             return;
         }
-        if (secFetchDest === 'empty') {
+        if (isScriptRequest(req)) {
             res.status(401).json({ message: 'You are not signed in' });
             return;
         }
@@ -316,7 +317,7 @@ export const verifyAdminUser = async (
 
         // Stop if the user is deactivated
         if (!user.isActive) {
-            if (secFetchDest === 'empty') {
+            if (isScriptRequest(req)) {
                 res.status(403).json({
                     message: 'Your account has been deactivated',
                 });
@@ -332,7 +333,7 @@ export const verifyAdminUser = async (
             next();
             return;
         } else {
-            if (secFetchDest === 'empty') {
+            if (isScriptRequest(req)) {
                 res.status(404).json({ message: 'Page not found' });
                 return;
             }
@@ -347,7 +348,7 @@ export const verifyAdminUser = async (
             res.redirect('/user/sign-in'); // Redirect to sign in if on homepage
             return;
         }
-        if (secFetchDest === 'empty') {
+        if (isScriptRequest(req)) {
             res.status(401).json({ message: 'You are not signed in' });
             return;
         }
@@ -399,27 +400,14 @@ export const csrfErrorHandler = (
         return;
     }
 
-    // Respond with JSON to script requests (fetch) and HTML to everything
-    // else. Sec-Fetch-Dest isn't always sent (e.g. by older browsers, or over
-    // plain HTTP on non-localhost origins), so when it is missing also treat
-    // requests that sent the X-CSRF-Token header (only our scripts do this),
-    // or that prefer JSON, as script requests.
-    const secFetchDest = req.header('sec-fetch-dest');
-    const isScriptRequest =
-        secFetchDest === 'empty' ||
-        (secFetchDest === undefined &&
-            (req.header('x-csrf-token') !== undefined ||
-                req.xhr ||
-                req.is('application/json') === 'application/json' ||
-                req.accepts(['html', 'json']) === 'json'));
-    if (isScriptRequest) {
+    if (isScriptRequest(req)) {
         res.status(403).json({
             message:
                 'Your session has expired. Refresh the page and try again.',
         });
     } else {
         res.status(403).render('session-expired.njk', {
-            insideIframe: secFetchDest === 'iframe',
+            insideIframe: req.header('sec-fetch-dest') === 'iframe',
         });
     }
 };
@@ -477,7 +465,7 @@ export const errorHandler = (
 
     // Wrap the error message in JSON if the request is an API call
     if (!res.headersSent) {
-        if (req.header('sec-fetch-dest') === 'empty') {
+        if (isScriptRequest(req)) {
             res.status(500).json({
                 message:
                     'Sorry, there is a problem with the service. If this persists, please contact support' +
@@ -501,7 +489,7 @@ export const errorHandler = (
  */
 export const notFoundHandler = (req: Request, res: Response) => {
     const secFetchDest = req.header('sec-fetch-dest');
-    if (secFetchDest === 'empty') {
+    if (isScriptRequest(req)) {
         res.status(404).json({ message: 'Page not found' });
         return;
     }

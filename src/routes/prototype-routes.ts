@@ -57,6 +57,7 @@ import {
     getEnvironmentVariables,
     getFormSchemaForJsonInputValidation,
     handleValidationErrors,
+    isScriptRequest,
     prepareJsonValidationErrorMessage,
     validateTemplateDataText,
 } from '../utils';
@@ -995,13 +996,12 @@ export async function handleUpdatePrototype(
         !oldPrototypeData ||
         !(await canUserAccessPrototype(user.id, oldPrototypeData.id))
     ) {
-        const secFetchDest = req.header('sec-fetch-dest');
-        if (secFetchDest === 'empty') {
+        if (isScriptRequest(req)) {
             res.status(404).json({ message: 'Prototype not found' });
             return;
         }
         res.status(404).render('prototype-not-found.njk', {
-            insideIframe: secFetchDest === 'iframe',
+            insideIframe: req.header('sec-fetch-dest') === 'iframe',
         });
         return;
     }

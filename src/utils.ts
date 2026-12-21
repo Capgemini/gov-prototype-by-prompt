@@ -242,6 +242,27 @@ export function handleValidationErrors(req: Request, res: Response): boolean {
 }
 
 /**
+ * Whether a request was made by a script (e.g. fetch), so should get a JSON
+ * response rather than an HTML page. Sec-Fetch-Dest isn't always sent (e.g. by
+ * older browsers, or over plain HTTP on non-localhost origins), so when it is
+ * missing, also treat requests that sent the X-CSRF-Token header (only our
+ * scripts do this), XHR requests, and requests with a JSON body or that prefer
+ * JSON as script requests.
+ * @param {Request} req The request.
+ * @returns {boolean} True if the request was made by a script.
+ */
+export function isScriptRequest(req: Request): boolean {
+    const secFetchDest = req.header('sec-fetch-dest');
+    if (secFetchDest !== undefined) return secFetchDest === 'empty';
+    return (
+        req.header('x-csrf-token') !== undefined ||
+        req.xhr ||
+        req.is('application/json') === 'application/json' ||
+        req.accepts(['html', 'json']) === 'json'
+    );
+}
+
+/**
  * Prepare a user-friendly error message for JSON parsing and validation errors.
  * @param {Error} error The error object to prepare the message from.
  * @returns {string} A user-friendly error message.

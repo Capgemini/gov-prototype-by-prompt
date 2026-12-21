@@ -11,6 +11,7 @@ import {
     getContentType,
     getEnvironmentVariables,
     getFormSchemaForJsonInputValidation,
+    isScriptRequest,
     prepareJsonValidationErrorMessage,
     validateTemplateDataText,
 } from '../utils';
@@ -298,7 +299,8 @@ describe('validateTemplateDataText', () => {
                     options_branching: [
                         { next_question_value: -1, text_value: '<i>opt</i>' },
                     ],
-                    question_text: '<script>alert(1)</script>What is your name?',
+                    question_text:
+                        '<script>alert(1)</script>What is your name?',
                 },
             ],
             title: '<img src=x onerror=alert(1)>Form Title',
@@ -1038,6 +1040,46 @@ describe('getHmrcAssetsVersion', () => {
         const version = getHmrcAssetsVersion();
         expect(readFileSyncMock).toHaveBeenCalledWith(hmrcVersionPath, 'utf8');
         expect(version).toMatch(/^\d+\.\d+\.\d+$/);
+    });
+});
+
+describe('isScriptRequest', () => {
+    it.each([
+        ['sec-fetch-dest=empty', { 'sec-fetch-dest': 'empty' }, true],
+        ['sec-fetch-dest=document', { 'sec-fetch-dest': 'document' }, false],
+        ['sec-fetch-dest=iframe', { 'sec-fetch-dest': 'iframe' }, false],
+        [
+            'sec-fetch-dest=document with X-CSRF-Token header',
+            { 'sec-fetch-dest': 'document', 'x-csrf-token': 'token' },
+            false,
+        ],
+        ['no headers', {}, false],
+        ['X-CSRF-Token header', { 'x-csrf-token': 'token' }, true],
+        [
+            'JSON body',
+            { 'content-length': '2', 'content-type': 'application/json' },
+            true,
+        ],
+        ['JSON accept header', { accept: 'application/json' }, true],
+        [
+            'HTML accept header and form body',
+            {
+                accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
+                'content-length': '2',
+                'content-type': 'application/x-www-form-urlencoded',
+            },
+            false,
+        ],
+        ['any accept header', { accept: '*/*' }, false],
+    ])('should handle %s', (_, headers, expected) => {
+        const req = httpMocks.createRequest({ headers });
+        expect(isScriptRequest(req)).toBe(expected);
+    });
+
+    it('should handle XHR', () => {
+        // node-mocks-http doesn't derive xhr from X-Requested-With like Express
+        const req = httpMocks.createRequest({ xhr: true });
+        expect(isScriptRequest(req)).toBe(true);
     });
 });
 
