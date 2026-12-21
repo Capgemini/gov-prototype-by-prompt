@@ -399,8 +399,20 @@ export const csrfErrorHandler = (
         return;
     }
 
+    // Respond with JSON to script requests (fetch) and HTML to everything
+    // else. Sec-Fetch-Dest isn't always sent (e.g. by older browsers, or over
+    // plain HTTP on non-localhost origins), so when it is missing also treat
+    // requests that sent the X-CSRF-Token header (only our scripts do this),
+    // or that prefer JSON, as script requests.
     const secFetchDest = req.header('sec-fetch-dest');
-    if (secFetchDest === 'empty') {
+    const isScriptRequest =
+        secFetchDest === 'empty' ||
+        (secFetchDest === undefined &&
+            (req.header('x-csrf-token') !== undefined ||
+                req.xhr ||
+                req.is('application/json') === 'application/json' ||
+                req.accepts(['html', 'json']) === 'json'));
+    if (isScriptRequest) {
         res.status(403).json({
             message:
                 'Your session has expired. Refresh the page and try again.',

@@ -913,6 +913,55 @@ describe('csrfErrorHandler', () => {
         }
     );
 
+    it.each([
+        ['X-CSRF-Token header', { 'x-csrf-token': 'bad-token' }],
+        [
+            'JSON content type',
+            { 'content-length': '2', 'content-type': 'application/json' },
+        ],
+        ['JSON accept header', { accept: 'application/json' }],
+    ])(
+        'should return JSON for an invalid CSRF token with no sec-fetch-dest and %s',
+        (_, headers) => {
+            const error = Object.assign(new Error('invalid csrf token'), {
+                code: 'EBADCSRFTOKEN',
+            });
+            const req = httpMocks.createRequest({ headers, method: 'POST' });
+            const res = httpMocks.createResponse();
+
+            csrfErrorHandler(error, req, res, nextFunctionMock);
+
+            expect(res.statusCode).toBe(403);
+            expect(res._getJSONData()).toEqual({
+                message:
+                    'Your session has expired. Refresh the page and try again.',
+            });
+            expect(res._getRenderView()).toBe('');
+            expect(nextFunctionMock).not.toHaveBeenCalled();
+        }
+    );
+
+    it('should render HTML for an invalid CSRF token from a form with no sec-fetch-dest', () => {
+        const error = Object.assign(new Error('invalid csrf token'), {
+            code: 'EBADCSRFTOKEN',
+        });
+        const req = httpMocks.createRequest({
+            headers: {
+                accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
+                'content-type': 'application/x-www-form-urlencoded',
+            },
+            method: 'POST',
+        });
+        const res = httpMocks.createResponse();
+
+        csrfErrorHandler(error, req, res, nextFunctionMock);
+
+        expect(res.statusCode).toBe(403);
+        expect(res._getRenderView()).toBe('session-expired.njk');
+        expect(res._getRenderData()).toEqual({ insideIframe: false });
+        expect(nextFunctionMock).not.toHaveBeenCalled();
+    });
+
     it('should call next(err) if headers already sent', () => {
         const error = Object.assign(new Error('invalid csrf token'), {
             code: 'EBADCSRFTOKEN',
