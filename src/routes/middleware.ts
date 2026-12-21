@@ -380,6 +380,39 @@ export const verifyNotUser = async (
 };
 
 /**
+ * Middleware to handle invalid or missing CSRF tokens, e.g. when the session
+ * has expired. Any other error is passed on to the next error handler.
+ */
+export const csrfErrorHandler = (
+    err: unknown,
+    req: Request,
+    res: Response,
+    next: NextFunction
+) => {
+    if (
+        typeof err !== 'object' ||
+        err === null ||
+        (err as { code?: unknown }).code !== 'EBADCSRFTOKEN' ||
+        res.headersSent
+    ) {
+        next(err);
+        return;
+    }
+
+    const secFetchDest = req.header('sec-fetch-dest');
+    if (secFetchDest === 'empty') {
+        res.status(403).json({
+            message:
+                'Your session has expired. Refresh the page and try again.',
+        });
+    } else {
+        res.status(403).render('session-expired.njk', {
+            insideIframe: secFetchDest === 'iframe',
+        });
+    }
+};
+
+/**
  * Middleware to log and handle errors globally.
  */
 export const errorHandler = (

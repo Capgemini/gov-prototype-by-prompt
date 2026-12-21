@@ -1,7 +1,8 @@
+import csurf from '@dr.pogodin/csurf';
 import bodyParser from 'body-parser';
 import compression from 'compression';
 import 'dotenv/config';
-import express, { Request, Response } from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import session from 'express-session';
 import helmet from 'helmet';
@@ -22,6 +23,7 @@ import { adminRouter } from './src/routes/admin-routes';
 import { helpRouter } from './src/routes/help-routes';
 import {
     attachRequestData,
+    csrfErrorHandler,
     errorHandler,
     notFoundHandler,
     verifyUser,
@@ -164,6 +166,16 @@ if (envVars.RATE_LIMITER_ENABLED) {
     app.use(limiter);
 }
 
+// Protect against cross-site request forgery (CSRF) using the session to store
+// the secret. Tokens are validated on all state-changing requests (anything
+// other than GET, HEAD and OPTIONS) and must be sent in the `_csrf` body field
+// or the `X-CSRF-Token` header.
+app.use(csurf());
+app.use((req: Request, res: Response, next: NextFunction) => {
+    res.locals.csrfToken = req.csrfToken();
+    next();
+});
+
 // Tell all bots that they are not allowed to crawl the site
 app.get('/robots.txt', (req: Request, res: Response) => {
     res.type('text/plain');
@@ -185,6 +197,7 @@ app.use('/help', helpRouter);
 app.use(verifyUser, notFoundHandler);
 
 // Attach middleware to handle errors
+app.use(csrfErrorHandler);
 app.use(errorHandler);
 
 // Start the server

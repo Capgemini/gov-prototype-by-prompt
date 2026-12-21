@@ -867,6 +867,78 @@ describe('verifyNotUser', () => {
     );
 });
 
+describe('csrfErrorHandler', () => {
+    let csrfErrorHandler: (
+        err: unknown,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        req: any,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        res: any,
+        next: NextFunction
+    ) => void;
+    beforeEach(async () => {
+        ({ csrfErrorHandler } = await import('../middleware'));
+    });
+
+    it.each([
+        [
+            'empty',
+            {
+                message:
+                    'Your session has expired. Refresh the page and try again.',
+            },
+            '',
+            {},
+        ],
+        ['iframe', undefined, 'session-expired.njk', { insideIframe: true }],
+        ['document', undefined, 'session-expired.njk', { insideIframe: false }],
+    ] as const)(
+        'should return 403 for an invalid CSRF token (sec-fetch-dest=%s)',
+        (secFetchDest, jsonData, renderView, renderData) => {
+            const error = Object.assign(new Error('invalid csrf token'), {
+                code: 'EBADCSRFTOKEN',
+            });
+            const req = httpMocks.createRequest({
+                headers: { 'sec-fetch-dest': secFetchDest },
+            });
+            const res = httpMocks.createResponse();
+
+            csrfErrorHandler(error, req, res, nextFunctionMock);
+
+            expect(res.statusCode).toBe(403);
+            if (jsonData) expect(res._getJSONData()).toEqual(jsonData);
+            expect(res._getRenderView()).toBe(renderView);
+            expect(res._getRenderData()).toEqual(renderData);
+            expect(nextFunctionMock).not.toHaveBeenCalled();
+        }
+    );
+
+    it('should call next(err) if headers already sent', () => {
+        const error = Object.assign(new Error('invalid csrf token'), {
+            code: 'EBADCSRFTOKEN',
+        });
+        const req = httpMocks.createRequest();
+        const res = httpMocks.createResponse();
+        res.headersSent = true;
+
+        csrfErrorHandler(error, req, res, nextFunctionMock);
+
+        expect(nextFunctionMock).toHaveBeenCalledWith(error);
+    });
+
+    it.each([new Error('Test error'), 'string error', null, undefined])(
+        'should call next(err) for errors that are not CSRF errors (err=%s)',
+        (error) => {
+            const req = httpMocks.createRequest();
+            const res = httpMocks.createResponse();
+
+            csrfErrorHandler(error, req, res, nextFunctionMock);
+
+            expect(nextFunctionMock).toHaveBeenCalledWith(error);
+            expect(res.statusCode).toBe(200);
+        }
+    );
+});
 describe('errorHandler', () => {
     let errorHandler: (
         // eslint-disable-next-line @typescript-eslint/no-explicit-any

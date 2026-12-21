@@ -11,6 +11,7 @@
         "domelementtype",
         "domhandler",
         "domutils",
+        "EBADCSRFTOKEN",
         "endcall",
         "evals",
         "fulfill",
