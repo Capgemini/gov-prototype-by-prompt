@@ -11,8 +11,10 @@ export async function getCsrfToken(page: Page): Promise<string> {
     const token = await page
         .locator('meta[name="csrf-token"]')
         .getAttribute('content');
-    expect(token).toBeTruthy();
-    return token ?? '';
+    if (!token) {
+        throw new Error('CSRF token meta tag is missing or empty');
+    }
+    return token;
 }
 
 /**
