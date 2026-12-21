@@ -486,7 +486,7 @@ export async function handleSuggestions(
         });
     });
 }
-prototypeRouter.get(
+prototypeRouter.post(
     '/prototype/:id/suggestions',
     [verifyUser, param('id').trim().notEmpty(), verifyPrototype],
     handleSuggestions

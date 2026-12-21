@@ -599,7 +599,7 @@ describe('handleSuggestions', () => {
             SUGGESTIONS_ENABLED: false,
         });
         const request = httpMocks.createRequest({
-            method: 'GET',
+            method: 'POST',
             prototypeData: prototypeData1,
             url: `/prototype/${prototypeData1.id}/suggestions`,
         });
@@ -622,7 +622,7 @@ describe('handleSuggestions', () => {
             JSON.stringify({ suggestions: ['Suggestion 1', 'Suggestion 2'] })
         );
         const request = httpMocks.createRequest({
-            method: 'GET',
+            method: 'POST',
             prototypeData: prototypeData1,
             url: `/prototype/${prototypeData1.id}/suggestions`,
         });

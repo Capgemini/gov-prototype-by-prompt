@@ -7,9 +7,13 @@ refreshSuggestionsLink.addEventListener('click', async function (event) {
     refreshSuggestionsLink.removeAttribute('href');
     refreshSuggestionsLink.textContent = 'refreshing...';
 
-    // Make a GET request to generate suggestions
+    // Make a POST request to generate suggestions
     fetch(`/prototype/${prototypeId}/suggestions`, {
-        method: 'GET',
+        method: 'POST',
+        headers: {
+            'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')
+                .content,
+        },
     })
         .then(async (response) => {
             const responseJson = await response.json();
