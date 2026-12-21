@@ -14,6 +14,8 @@ const config: Config = {
         '!src/database/connection/mongoose.ts',
         '!server.ts',
     ],
+    // cobertura is uploaded to GitHub Code Quality by the CI workflow
+    coverageReporters: ['cobertura', 'html', 'text'],
     coverageThreshold: {
         global: {
             branches: 90,
