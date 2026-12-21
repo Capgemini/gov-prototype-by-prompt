@@ -592,7 +592,10 @@
       }
       fetch(promptTypeInput.value === 'json' ? '/create' : '/update', {
         method: 'POST',
-        body: data
+        body: data,
+        headers: {
+          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+        }
       }).then(async response => {
         const responseJson = await response.json();
         // If response is OK, redirect to the prototype page, otherwise show error

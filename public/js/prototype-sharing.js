@@ -92,6 +92,8 @@ const saveSharingSettings = async function () {
         body: JSON.stringify(data),
         headers: {
             'Content-Type': 'application/json',
+            'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')
+                .content,
         },
     })
         .then(async (response) => {
