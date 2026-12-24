@@ -1142,9 +1142,10 @@ describe('renderPrototypePage', () => {
         expect(response._getData()).toBe('rendered-html');
     });
 
-    it('should render the confirmation page and reset the session data', () => {
+    it('should render the confirmation page and reset the session data for a POST request', () => {
         const request = httpMocks.createRequest({
             ...defaultRequest,
+            method: 'POST',
             params: { id: prototypeData1.id, page: 'confirmation' },
             session: {
                 liveData: { [prototypeData1.id]: { some: 'data' } },
@@ -1167,6 +1168,32 @@ describe('renderPrototypePage', () => {
             expect.stringContaining('confirmation-content'),
             expect.any(Object)
         );
+        expect(response._getData()).toBe('rendered-html');
+    });
+
+    it('should render the confirmation page without resetting the session data for a GET request', () => {
+        const request = httpMocks.createRequest({
+            ...defaultRequest,
+            method: 'GET',
+            params: { id: prototypeData1.id, page: 'confirmation' },
+            session: {
+                liveData: { [prototypeData1.id]: { some: 'data' } },
+                livePrototypeHistory: {
+                    [prototypeData1.id]: ['/url1', '/url2'],
+                },
+            },
+        });
+        const response = httpMocks.createResponse();
+
+        renderPrototypePage(request, response);
+
+        expect(generateConfirmationPageMock).toHaveBeenCalled();
+        expect(request.session.liveData?.[prototypeData1.id]).toStrictEqual({
+            some: 'data',
+        });
+        expect(
+            request.session.livePrototypeHistory?.[prototypeData1.id]
+        ).toStrictEqual(['/url1', '/url2']);
         expect(response._getData()).toBe('rendered-html');
     });
 

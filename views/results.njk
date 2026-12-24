@@ -656,9 +656,12 @@
     const previewFrame = document.getElementById('previewFrame');
     const initialSrc = '/prototype/{{ prototypeId }}/start';
     resetButton.addEventListener('click', function() {
-      // Make a GET request to reset the prototype
+      // Make a POST request to reset the prototype
       fetch(`/prototype/{{ prototypeId }}/reset`, {
-        method: 'GET',
+        headers: {
+          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+        },
+        method: 'POST',
       })
       .then(response => {
         if (!response.ok) {

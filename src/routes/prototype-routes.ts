@@ -443,7 +443,9 @@ export function handleResetLivePrototype(
     }
     res.status(204).json({ message: 'Prototype data reset successfully' });
 }
-prototypeRouter.get(
+// Resetting changes the session, so it must be a POST request protected by the
+// CSRF token
+prototypeRouter.post(
     '/prototype/:id/reset',
     [verifyUser, param('id').trim().notEmpty(), verifyPrototype],
     handleResetLivePrototype
@@ -774,9 +776,13 @@ export function renderPrototypePage(
             true
         );
     } else if (page === 'confirmation') {
-        // Reset live data and history on confirmation
-        req.session.liveData[prototypeId] = {};
-        req.session.livePrototypeHistory[prototypeId] = [];
+        // Reset live data and history when the answers are sent. Only do this
+        // for POST requests, which are protected by the CSRF token, so that
+        // other sites cannot clear the user's answers with a GET request.
+        if (req.method === 'POST') {
+            req.session.liveData[prototypeId] = {};
+            req.session.livePrototypeHistory[prototypeId] = [];
+        }
         pageContent = generateConfirmationPage(prototypeData.json);
     } else {
         const questionIndex = Number.parseInt(page.split('-')[1], 10) - 1;
