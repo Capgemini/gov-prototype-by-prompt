@@ -1,11 +1,18 @@
 import mongoose, { ObjectId } from 'mongoose';
 import os from 'os';
 
-import { IUser, Prototype, User, Workspace } from '../../src/types/schemas';
+import {
+    IPrototypeData,
+    IUser,
+    Prototype,
+    User,
+    Workspace,
+} from '../../src/types/schemas';
 import {
     allPrototypes,
     allUsers,
     allWorkspaces,
+    prototypeData5,
     user1,
     user1PersonalWorkspace,
 } from '../mockTestData';
@@ -48,6 +55,18 @@ export async function storeUser1(): Promise<void> {
     await connectToPlaywrightDb();
     await User.bulkWrite(upsertOperations([user1]));
     await Workspace.bulkWrite(upsertOperations([user1PersonalWorkspace]));
+}
+
+/**
+ * Update prototypeData5, which has every type of question, e.g. to change its
+ * design system. It must already be stored.
+ * @param {object} updates The fields to update.
+ */
+export async function updatePrototype5(
+    updates: Partial<Pick<IPrototypeData, 'designSystem'>>
+): Promise<void> {
+    await connectToPlaywrightDb();
+    await Prototype.updateOne({ _id: prototypeData5._id }, updates);
 }
 
 /**

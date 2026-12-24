@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
 
 import {
     prototypeData1,
@@ -12,9 +14,12 @@ import {
     disconnectPlaywrightDb,
     resetDatabase,
     storeAllTestData,
+    updatePrototype5,
     updateUser1,
 } from '../config/playwright/playwright-db';
+import formSchema from '../data/extract-form-questions-schema.json';
 import helpFiles from '../docs/help/help-files.json';
+import { PrototypeDesignSystems } from '../src/types';
 import { expectNoAccessibilityIssues, signIn } from './utils';
 
 const prototypeUrl = `/prototype/${prototypeData1.id}`;
@@ -26,72 +31,125 @@ interface PageToCheck {
     heading: string;
     name: string;
     url: string;
+    view: string;
 }
 
 const signedOutPages: PageToCheck[] = [
-    { heading: 'Sign in', name: 'sign-in', url: '/user/sign-in' },
-    { heading: 'Create an account', name: 'register', url: '/user/register' },
-    { heading: 'You are not signed in', name: 'not signed in', url: '/create' },
+    {
+        heading: 'Sign in',
+        name: 'sign-in',
+        url: '/user/sign-in',
+        view: 'sign-in.njk',
+    },
+    {
+        heading: 'Create an account',
+        name: 'register',
+        url: '/user/register',
+        view: 'register.njk',
+    },
+    {
+        heading: 'You are not signed in',
+        name: 'not signed in',
+        url: '/create',
+        view: 'not-signed-in.njk',
+    },
     {
         heading: 'password',
         name: 'password protected prototype',
         url: `/prototype/${prototypeData4.id}/start`,
+        view: 'password-protected.njk',
     },
 ];
 
 const signedInPages: PageToCheck[] = [
-    { heading: 'Gov Prototype by Prompt', name: 'home', url: '/' },
-    { heading: 'Create', name: 'create', url: '/create' },
-    { heading: 'prototypes', name: 'history', url: '/history' },
-    { heading: 'account', name: 'manage account', url: '/user/manage-account' },
-    { heading: 'workspaces', name: 'workspaces', url: '/user/workspace' },
+    {
+        heading: 'Gov Prototype by Prompt',
+        name: 'home',
+        url: '/',
+        view: 'home.njk',
+    },
+    { heading: 'Create', name: 'create', url: '/create', view: 'new.njk' },
+    {
+        heading: 'prototypes',
+        name: 'history',
+        url: '/history',
+        view: 'history.njk',
+    },
+    {
+        heading: 'account',
+        name: 'manage account',
+        url: '/user/manage-account',
+        view: 'manage-user.njk',
+    },
+    {
+        heading: 'workspaces',
+        name: 'workspaces',
+        url: '/user/workspace',
+        view: 'workspaces.njk',
+    },
     {
         heading: 'Create a workspace',
         name: 'create workspace',
         url: '/user/workspace/create',
+        view: 'workspace.njk',
     },
     {
         heading: workspace4.name,
         name: 'workspace',
         url: `/user/workspace/${workspace4.id}`,
+        view: 'workspace.njk',
     },
     {
         heading: 'Workspace not found',
         name: 'workspace not found',
         url: `/user/workspace/${prototypeData1.id}`,
+        view: 'workspace-not-found.njk',
     },
     {
         heading: 'Prototype not found',
         name: 'prototype not found',
         url: `/prototype/${workspace4.id}`,
+        view: 'prototype-not-found.njk',
     },
     {
         heading: 'Page not found',
         name: 'page not found',
         url: '/does-not-exist',
+        view: 'page-not-found.njk',
+    },
+    {
+        // An ID that isn't valid causes an error when it is looked up
+        heading: 'Sorry, there is a problem with the service',
+        name: 'error',
+        url: '/user/workspace/invalid-id',
+        view: 'error.njk',
     },
     ...helpFiles.help_files.map(({ filename, title }) => ({
         heading: title,
         name: `${title} help`,
         url: `/help/${filename}`,
+        view: 'help.njk',
     })),
 ];
 
 const adminPages: PageToCheck[] = [
-    { heading: 'users', name: 'users', url: '/admin/user' },
+    { heading: 'users', name: 'users', url: '/admin/user', view: 'users.njk' },
     {
         heading: user2.name,
         name: 'manage user',
         url: `/admin/user/${user2.id}`,
+        view: 'manage-user.njk',
     },
     {
         heading: 'User not found',
         name: 'user not found',
         url: `/admin/user/${workspace4.id}`,
+        view: 'user-not-found.njk',
     },
 ];
 
-const livePrototypePages: PageToCheck[] = [
+// These pages are generated, rather than being rendered from a view
+const livePrototypePages: Omit<PageToCheck, 'view'>[] = [
     {
         heading: prototypeData5.json.title,
         name: 'start',
@@ -116,11 +174,18 @@ const livePrototypePages: PageToCheck[] = [
     },
 ];
 
+// Views that are checked by their own test, rather than from the lists above
+const otherCheckedViews = [
+    'account-deactivated.njk',
+    'invalid-request.njk',
+    'results.njk',
+];
+
 /**
  * Add a test for each page that checks it has no accessibility issues.
- * @param {PageToCheck[]} pages The pages to check.
+ * @param {object[]} pages The pages to check.
  */
-function testPages(pages: PageToCheck[]): void {
+function testPages(pages: Omit<PageToCheck, 'view'>[]): void {
     for (const { heading, name, url } of pages) {
         test(`${name} page has no accessibility issues`, async ({ page }) => {
             await page.goto(url);
@@ -142,8 +207,56 @@ test.afterAll(async () => {
     await disconnectPlaywrightDb();
 });
 
+test.describe('coverage', () => {
+    test('every view is checked', () => {
+        const checkedViews = [
+            ...[...signedOutPages, ...signedInPages, ...adminPages].map(
+                ({ view }) => view
+            ),
+            ...otherCheckedViews,
+        ];
+        // The other views extend template.njk, so it isn't a page itself
+        const views = readdirSync(path.join(__dirname, '../views')).filter(
+            (file) => file !== 'template.njk'
+        );
+
+        expect([...new Set(checkedViews)].sort()).toEqual(views.sort());
+    });
+
+    test('every type of question is checked', () => {
+        const checkedTypes = prototypeData5.json.questions.map(
+            ({ answer_type }) => answer_type
+        );
+        const types =
+            formSchema.properties.questions.items.properties.answer_type.enum;
+
+        expect([...new Set(checkedTypes)].sort()).toEqual([...types].sort());
+    });
+});
+
 test.describe('signed out', () => {
     testPages(signedOutPages);
+
+    test('invalid request page has no accessibility issues', async ({
+        page,
+    }) => {
+        // Submit a form without a CSRF token
+        await page.goto('/user/sign-in');
+        await page.evaluate(() => {
+            const form = document.createElement('form');
+            form.method = 'post';
+            document.body.append(form);
+            form.submit();
+        });
+        await expect(
+            page.getByRole('heading', {
+                level: 1,
+                name: 'Sorry, we could not complete your request',
+            })
+        ).toBeVisible();
+
+        await expectNoAccessibilityIssues(page);
+    });
 
     test('sign-in page has no accessibility issues when errors are shown', async ({
         page,
@@ -215,19 +328,22 @@ test.describe('prototype', () => {
     });
 });
 
-test.describe('live prototype', () => {
-    testPages(livePrototypePages);
+for (const designSystem of PrototypeDesignSystems) {
+    test.describe(`${designSystem} live prototype`, () => {
+        test.beforeEach(async () => {
+            await updatePrototype5({ designSystem });
+        });
 
-    test('question page has no accessibility issues when an error is shown', async ({
-        page,
-    }) => {
-        await signIn(page);
-        await page.goto(`${prototypeUrl}/question-1`);
-        await page.getByRole('button', { name: 'Continue' }).click();
-        await expect(
-            page.getByText('Error: Answer this question to continue')
-        ).toBeVisible();
+        testPages(livePrototypePages);
 
-        await expectNoAccessibilityIssues(page);
+        test('question page has no accessibility issues when an error is shown', async ({
+            page,
+        }) => {
+            await page.goto(`${everyAnswerTypeUrl}/question-1`);
+            await page.getByRole('button', { name: 'Continue' }).click();
+            await expect(page.getByText('Error:').first()).toBeVisible();
+
+            await expectNoAccessibilityIssues(page);
+        });
     });
-});
+}

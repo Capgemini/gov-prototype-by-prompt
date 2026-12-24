@@ -40,7 +40,7 @@ Please ensure that the prettier and the ESLint plugins have been installed for y
 
 We use the [Axe accessibility devtools extension](https://chromewebstore.google.com/detail/axe-devtools-web-accessib/lhdoppojpmngadmnindnejefpokejbdd) to check for and resolve any accessibility issues in the UI.
 
-The end-to-end tests also use [`@axe-core/playwright`](https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright) to check pages against WCAG 2.2 AA. If you add a page, add it to [`e2e/accessibility.spec.ts`](../e2e/accessibility.spec.ts). Automated checks can't find every accessibility issue, so please still check your changes manually.
+The end-to-end tests also use [`@axe-core/playwright`](https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright) to check pages against WCAG 2.2 AA. If you add a page, add it to [`e2e/accessibility.spec.ts`](../e2e/accessibility.spec.ts); a test fails if a view or type of question is missing. Automated checks can't find every accessibility issue, so please still check your changes manually.
 
 ### GitHub Code Quality and Code Scanning
 
