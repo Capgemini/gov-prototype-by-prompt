@@ -65,6 +65,7 @@ jobs:
               run: npm run lint -- --max-warnings=0
 
     typecheck:
+        name: typecheck (app)
         needs: setup
         runs-on: ubuntu-latest
         steps:
@@ -90,6 +91,7 @@ jobs:
               run: npm run typecheck
 
     typecheck-zip-download:
+        name: typecheck (zip-download)
         runs-on: ubuntu-latest
         defaults:
             run:
@@ -207,11 +209,16 @@ jobs:
                   retention-days: 30
 
     npm-audit:
+        name: npm-audit (${{ matrix.project }})
         runs-on: ubuntu-latest
         strategy:
             fail-fast: false
             matrix:
-                working-directory: ['', './data/zip-download/']
+                include:
+                    - project: app
+                      working-directory: ''
+                    - project: zip-download
+                      working-directory: './data/zip-download/'
         steps:
             - name: Checkout repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -229,15 +236,16 @@ jobs:
               run: npm audit --audit-level=high
 
     snyk-scan:
+        name: snyk-scan (${{ matrix.project }})
         runs-on: ubuntu-latest
         strategy:
             fail-fast: false
             matrix:
-                target-file:
-                    [
-                        './package-lock.json',
-                        './data/zip-download/package-lock.json',
-                    ]
+                include:
+                    - project: app
+                      target-file: './package-lock.json'
+                    - project: zip-download
+                      target-file: './data/zip-download/package-lock.json'
         steps:
             - name: Checkout repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
