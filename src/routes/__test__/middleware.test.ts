@@ -99,7 +99,11 @@ describe('attachRequestData', () => {
 
     it('should set anonymous user and body attributes on active span if enabled', () => {
         const req = httpMocks.createRequest({
-            body: { foo: 'bar', password: 'keep-secret-value' },
+            body: {
+                _csrf: 'csrf-token-value',
+                foo: 'bar',
+                password: 'keep-secret-value',
+            },
         });
         const res = httpMocks.createResponse();
         attachRequestData(req, res, nextFunctionMock);
@@ -109,7 +113,7 @@ describe('attachRequestData', () => {
         );
         expect(activeSpanMock.setAttribute).toHaveBeenCalledWith(
             'request.body',
-            JSON.stringify({ foo: 'bar', password: '***' })
+            JSON.stringify({ _csrf: '***', foo: 'bar', password: '***' })
         );
         expect(nextFunctionMock).toHaveBeenCalled();
     });

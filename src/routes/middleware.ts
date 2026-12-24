@@ -59,10 +59,12 @@ export const attachRequestData = (
 
         // Log the body if it exists
         if (req.body) {
-            // Remove sensitive information from the body
+            // Remove sensitive information from the body, including the CSRF
+            // token sent in the `_csrf` field of form submissions
             const body = structuredClone(req.body) as Record<string, unknown>;
             for (const key of Object.keys(body)) {
                 if (
+                    key.toLowerCase().includes('csrf') ||
                     key.toLowerCase().includes('password') ||
                     key.toLowerCase().includes('secret')
                 ) {
