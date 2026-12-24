@@ -32,14 +32,15 @@ const config: Config = {
     silent: true,
     testMatch: ['<rootDir>/src/**/*.test.ts'],
     testTimeout: 30000,
-    // sanitize-html's htmlparser2 dependency ships ESM-only JS, so it needs
-    // transpiling (transpile-only, not type-checked) like our own TS files
+    // govuk-markdown and sanitize-html's htmlparser2 dependency ship ESM-only
+    // JS, so they need transpiling (transpile-only, not type-checked) like our
+    // own TS files
     transform: {
         '^.+\\.jsx?$': ['ts-jest', { isolatedModules: true }],
         '^.+\\.tsx?$': 'ts-jest',
     },
     transformIgnorePatterns: [
-        '/node_modules/(?!(htmlparser2|domhandler|domutils|dom-serializer|entities|domelementtype)/)',
+        '/node_modules/(?!(govuk-markdown|htmlparser2|domhandler|domutils|dom-serializer|entities|domelementtype)/)',
     ],
     verbose: false,
 };
