@@ -65,6 +65,7 @@ jobs:
               run: npm run lint -- --max-warnings=0
 
     typecheck:
+        name: typecheck (app)
         needs: setup
         runs-on: ubuntu-latest
         steps:
@@ -88,6 +89,33 @@ jobs:
 
             - name: Run type check
               run: npm run typecheck
+
+    typecheck-zip-download:
+        name: typecheck (zip-download)
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: data/zip-download
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - name: Set up Node.js
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version-file: data/zip-download/package.json
+            - name: Upgrade npm to v11
+              run: npm install -g "npm@>=11.6.4 <12"
+            - name: Install dependencies
+              run: npm ci --ignore-scripts
+
+            # Add the files that zip-generator.ts adds to each download
+            - name: Add generated files
+              run: |
+                  cp ../../src/filters.ts filters.ts
+                  cp ../example-llm-response.json your-prototype.json
+
+            - name: Run type check
+              run: npx tsc --noEmit
 
     jest-unit-tests:
         needs: setup
@@ -181,11 +209,16 @@ jobs:
                   retention-days: 30
 
     npm-audit:
+        name: npm-audit (${{ matrix.project }})
         runs-on: ubuntu-latest
         strategy:
             fail-fast: false
             matrix:
-                working-directory: ['', './data/zip-download/']
+                include:
+                    - project: app
+                      working-directory: ''
+                    - project: zip-download
+                      working-directory: './data/zip-download/'
         steps:
             - name: Checkout repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -203,15 +236,16 @@ jobs:
               run: npm audit --audit-level=high
 
     snyk-scan:
+        name: snyk-scan (${{ matrix.project }})
         runs-on: ubuntu-latest
         strategy:
             fail-fast: false
             matrix:
-                target-file:
-                    [
-                        './package-lock.json',
-                        './data/zip-download/package-lock.json',
-                    ]
+                include:
+                    - project: app
+                      target-file: './package-lock.json'
+                    - project: zip-download
+                      target-file: './data/zip-download/package-lock.json'
         steps:
             - name: Checkout repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
