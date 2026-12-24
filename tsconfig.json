@@ -4,7 +4,7 @@
         "noEmit": true,
 
         /* Language and environment */
-        "target": "es2016",
+        "target": "es2024",
 
         /* Modules */
         "module": "commonjs",
