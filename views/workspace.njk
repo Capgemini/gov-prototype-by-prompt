@@ -73,7 +73,7 @@
             attributes: {
               "data-user-id": userId
             },
-            disabled: sharedWithUsers | length < 2
+            disabled: (sharedWithUsers | length) < 2
           }) }}
         {% endmacro %}
         {% set rows = [
