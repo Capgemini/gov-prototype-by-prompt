@@ -1,3 +1,5 @@
+import { NunjucksExpression } from '../nunjucks-source';
+
 export interface CheckAnswersMacroOptions {
     rows: CheckAnswersMacroOptionsRow[];
 }
@@ -16,7 +18,7 @@ export interface CheckAnswersMacroOptionsRow {
     };
     value: {
         classes: string;
-        text: string;
+        text: NunjucksExpression;
     };
 }
 
@@ -51,5 +53,5 @@ export interface FieldMacroOptions {
     prefix?: { text?: string };
     spellcheck?: boolean;
     type?: string;
-    value?: string;
+    value?: NunjucksExpression;
 }

@@ -90,7 +90,7 @@
 
 {% block bodyEnd %}
   <script type="module" src="{{ assetPath }}/govuk-frontend.min.js"></script>
-  <script type="module">
+  <script type="module" nonce="{{ cspNonce }}">
     import { initAll } from '{{ assetPath }}/govuk-frontend.min.js'
     initAll()
   </script>

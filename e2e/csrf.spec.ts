@@ -103,11 +103,14 @@ test.describe('requests without a CSRF token', () => {
             maxRedirects: 0,
         });
         return {
-            // Each rendered page has a new, salted token, so ignore its value
-            body: (await response.text()).replace(
-                /<meta name="csrf-token" content="[^"]*">/,
-                '<meta name="csrf-token" content="">'
-            ),
+            // Each rendered page has a new, salted token and a new script
+            // nonce, so ignore their values
+            body: (await response.text())
+                .replace(
+                    /<meta name="csrf-token" content="[^"]*">/,
+                    '<meta name="csrf-token" content="">'
+                )
+                .replaceAll(/ nonce="[^"]*"/g, ' nonce=""'),
             contentType: response.headers()['content-type'],
             status: response.status(),
         };

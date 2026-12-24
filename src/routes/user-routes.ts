@@ -67,7 +67,8 @@ export async function registerUser(
         getEnvironmentVariables().EMAIL_ADDRESS_ALLOWED_DOMAIN_REVEAL;
     const errors: Partial<ValidationError>[] = [];
     // Validate input
-    if (!/\S+@\S+\.\S+/.test(req.body.email)) {
+    // Each part can only match one way, so the check takes linear time
+    if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(req.body.email)) {
         errors.push({
             msg: 'Enter an email address in the correct format, like name@example.com',
             path: 'email',
@@ -276,7 +277,6 @@ export async function renderWorkspacesPage(
         {},
         {},
         {},
-         
         {
             page?: string;
             perPage?: string;

@@ -9,6 +9,12 @@ import {
     getStartPage,
 } from './form-constants';
 import {
+    NunjucksExpression,
+    nunjucksExpression,
+    nunjucksString,
+    nunjucksText,
+} from './nunjucks-source';
+import {
     CheckAnswersMacroOptions,
     FieldGeneratorOptions,
     FieldMacroOptions,
@@ -114,7 +120,7 @@ export function generateCheckAnswersPage(
                     classes: data.includes('\\n')
                         ? 'force-multiline-value'
                         : '',
-                    text: data,
+                    text: nunjucksExpression(data),
                 },
             });
         }
@@ -200,14 +206,10 @@ export function generateStartPage(
 
 // Functions to convert an object to JS text for Nunjucks
 function formatValue(value: unknown): string {
-    if (typeof value === 'string') {
-        return value.startsWith("data['") ||
-            value.startsWith('data |') ||
-            value.startsWith("'Not provided' if not data['") ||
-            value.startsWith('((data') ||
-            value.startsWith("'£' ~ data['")
-            ? value
-            : `'${value.replace(/'/g, "\\'")}'`;
+    if (value instanceof NunjucksExpression) {
+        return value.code;
+    } else if (typeof value === 'string') {
+        return nunjucksString(value, "'");
     } else if (Array.isArray(value)) {
         return `[${value.map(formatValue).join(', ')}]`;
     } else if (typeof value === 'object' && value !== null) {
@@ -262,7 +264,9 @@ function generateField({
                     text: 'Address Line 1',
                 },
                 name: `question-${questionNumberString}-addressLine1`,
-                value: `data['question-${questionNumberString}-addressLine1']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}-addressLine1']`
+                ),
             };
             if (fieldItem.required) {
                 macroOptions.attributes['data-required-error-text'] =
@@ -278,7 +282,9 @@ function generateField({
                     text: 'Address line 2 (optional)',
                 },
                 name: `question-${questionNumberString}-addressLine2`,
-                value: `data['question-${questionNumberString}-addressLine2']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}-addressLine2']`
+                ),
             };
             result += `\n{{ govukInput(${objectToJSFormat(macroOptions)}) }}`;
 
@@ -291,7 +297,9 @@ function generateField({
                     text: 'Town or city',
                 },
                 name: `question-${questionNumberString}-addressTown`,
-                value: `data['question-${questionNumberString}-addressTown']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}-addressTown']`
+                ),
             };
             if (fieldItem.required) {
                 macroOptions.attributes['data-required-error-text'] =
@@ -308,7 +316,9 @@ function generateField({
                     text: 'County (optional)',
                 },
                 name: `question-${questionNumberString}-addressCounty`,
-                value: `data['question-${questionNumberString}-addressCounty']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}-addressCounty']`
+                ),
             };
             result += `\n{{ govukInput(${objectToJSFormat(macroOptions)}) }}`;
 
@@ -323,7 +333,9 @@ function generateField({
                     text: 'Postcode',
                 },
                 name: `question-${questionNumberString}-addressPostcode`,
-                value: `data['question-${questionNumberString}-addressPostcode']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}-addressPostcode']`
+                ),
             };
             if (fieldItem.required) {
                 macroOptions.attributes['data-required-error-text'] =
@@ -332,7 +344,7 @@ function generateField({
             result += `\n{{ govukInput(${objectToJSFormat(macroOptions)}) }}\n{% endcall %}`;
             break;
         case 'bank_details':
-            result = `<h1 class="govuk-heading-l">${fieldItem.question_text}</h1>`;
+            result = `<h1 class="govuk-heading-l">${nunjucksText(fieldItem.question_text)}</h1>`;
 
             macroOptions = {
                 attributes: {},
@@ -342,7 +354,9 @@ function generateField({
                     text: 'Name on the account',
                 },
                 name: `question-${questionNumberString}-nameOnTheAccount`,
-                value: `data['question-${questionNumberString}-nameOnTheAccount']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}-nameOnTheAccount']`
+                ),
             };
             if (fieldItem.required) {
                 macroOptions.attributes['data-required-error-text'] =
@@ -366,7 +380,9 @@ function generateField({
                 },
                 name: `question-${questionNumberString}-sortCode`,
                 spellcheck: false,
-                value: `data['question-${questionNumberString}-sortCode']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}-sortCode']`
+                ),
             };
             if (fieldItem.required) {
                 macroOptions.attributes['data-required-error-text'] =
@@ -391,7 +407,9 @@ function generateField({
                 },
                 name: `question-${questionNumberString}-accountNumber`,
                 spellcheck: false,
-                value: `data['question-${questionNumberString}-accountNumber']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}-accountNumber']`
+                ),
             };
             if (fieldItem.required) {
                 macroOptions.attributes['data-required-error-text'] =
@@ -416,7 +434,9 @@ function generateField({
                 },
                 name: `question-${questionNumberString}-rollNumber`,
                 spellcheck: false,
-                value: `data['question-${questionNumberString}-rollNumber']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}-rollNumber']`
+                ),
             };
             result += `\n{{ govukInput(${objectToJSFormat(macroOptions)}) }}`;
             break;
@@ -424,7 +444,9 @@ function generateField({
             items = fieldItem.options_branching?.map(
                 (option: IBranchingOptions) => {
                     return {
-                        checked: `data['question-${questionNumberString}'] == '${option.text_value.replace(/'/g, "\\'")}'`,
+                        checked: nunjucksExpression(
+                            `data['question-${questionNumberString}'] == ${nunjucksString(option.text_value)}`
+                        ),
                         text: option.text_value,
                         value: option.text_value,
                     };
@@ -474,7 +496,9 @@ function generateField({
                     text: fieldItem.question_text,
                 },
                 name: `question-${questionNumberString}`,
-                value: `data['question-${questionNumberString}']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}']`
+                ),
             };
             if (fieldItem.required) {
                 macroOptions.attributes['data-required-error-text'] =
@@ -509,7 +533,9 @@ function generateField({
                         classes:
                             'govuk-date-input__input--day govuk-input--width-2',
                         name: 'day',
-                        value: `data['question-${questionNumberString}-day']`,
+                        value: nunjucksExpression(
+                            `data['question-${questionNumberString}-day']`
+                        ),
                     },
                     {
                         autocomplete:
@@ -519,7 +545,9 @@ function generateField({
                         classes:
                             ' govuk-date-input__input--month govuk-input--width-2',
                         name: 'month',
-                        value: `data['question-${questionNumberString}-month']`,
+                        value: nunjucksExpression(
+                            `data['question-${questionNumberString}-month']`
+                        ),
                     },
                     {
                         autocomplete:
@@ -529,7 +557,9 @@ function generateField({
                         classes:
                             'govuk-date-input__input--year govuk-input--width-4',
                         name: 'year',
-                        value: `data['question-${questionNumberString}-year']`,
+                        value: nunjucksExpression(
+                            `data['question-${questionNumberString}-year']`
+                        ),
                     },
                 ],
                 namePrefix: `question-${questionNumberString}`,
@@ -590,7 +620,9 @@ function generateField({
                 prefix: {},
                 spellcheck: fieldItem.answer_type == 'text',
                 type: undefined,
-                value: `data['question-${questionNumberString}']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}']`
+                ),
             };
             if (fieldItem.required) {
                 macroOptions.attributes['data-required-error-text'] =
@@ -634,7 +666,7 @@ function generateField({
             break;
         case 'emergency_contact_details':
             //  • Full name (required) – free text
-            result = `<h1 class="govuk-heading-l">${fieldItem.question_text}</h1>`;
+            result = `<h1 class="govuk-heading-l">${nunjucksText(fieldItem.question_text)}</h1>`;
 
             macroOptions = {
                 attributes: {
@@ -646,7 +678,9 @@ function generateField({
                     text: 'Full name',
                 },
                 name: `question-${questionNumberString}-fullName`,
-                value: `data['question-${questionNumberString}-fullName']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}-fullName']`
+                ),
             };
             if (fieldItem.required) {
                 macroOptions.attributes['data-required-error-text'] =
@@ -662,7 +696,9 @@ function generateField({
                     text: 'Relationship',
                 },
                 name: `question-${questionNumberString}-relationship`,
-                value: `data['question-${questionNumberString}-relationship']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}-relationship']`
+                ),
             };
             if (fieldItem.required) {
                 macroOptions.attributes['data-required-error-text'] =
@@ -684,7 +720,9 @@ function generateField({
                 },
                 name: `question-${questionNumberString}-phoneNumber`,
                 type: 'tel',
-                value: `data['question-${questionNumberString}-phoneNumber']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}-phoneNumber']`
+                ),
             };
             if (fieldItem.required) {
                 macroOptions.attributes['data-required-error-text'] =
@@ -705,7 +743,9 @@ function generateField({
                 },
                 name: `question-${questionNumberString}-alternativePhoneNumber`,
                 type: 'tel',
-                value: `data['question-${questionNumberString}-alternativePhoneNumber']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}-alternativePhoneNumber']`
+                ),
             };
             result += `\n{{ govukInput(${objectToJSFormat(macroOptions)}) }}`;
             break;
@@ -735,7 +775,9 @@ function generateField({
         case 'multiple_choice':
             items = fieldItem.options?.map((option: string) => {
                 return {
-                    checked: `data['question-${questionNumberString}'] | includes('${option.replace(/'/g, "\\'")}')`,
+                    checked: nunjucksExpression(
+                        `data['question-${questionNumberString}'] | includes(${nunjucksString(option)})`
+                    ),
                     text: option,
                     value: option,
                 };
@@ -765,7 +807,7 @@ function generateField({
             result = `{{ govukCheckboxes(${objectToJSFormat(macroOptions)}) }}`;
             break;
         case 'passport_information':
-            result = `<h1 class="govuk-heading-l">${fieldItem.question_text}</h1>`;
+            result = `<h1 class="govuk-heading-l">${nunjucksText(fieldItem.question_text)}</h1>`;
             // passport number
             macroOptions = {
                 attributes: {
@@ -778,7 +820,9 @@ function generateField({
                     text: 'Passport Number',
                 },
                 name: `question-${questionNumberString}-passportNumber`,
-                value: `data['question-${questionNumberString}-passportNumber']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}-passportNumber']`
+                ),
             };
             if (fieldItem.required) {
                 macroOptions.attributes['data-required-error-text'] =
@@ -794,7 +838,9 @@ function generateField({
                     text: 'Country of issue',
                 },
                 name: `question-${questionNumberString}-countryOfIssue`,
-                value: `data['question-${questionNumberString}-countryOfIssue']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}-countryOfIssue']`
+                ),
             };
             if (fieldItem.required) {
                 macroOptions.attributes['data-required-error-text'] =
@@ -815,25 +861,31 @@ function generateField({
                 hint: {
                     text: 'For example, 31 3 2016', // hardcoded hint text
                 },
-                id: `question-${questionNumberString}`,
+                id: `question-${questionNumberString}-issueDate`,
                 items: [
                     {
                         classes:
                             'govuk-date-input__input--day govuk-input--width-2',
                         name: 'day',
-                        value: `data['question-${questionNumberString}-issueDate-day']`,
+                        value: nunjucksExpression(
+                            `data['question-${questionNumberString}-issueDate-day']`
+                        ),
                     },
                     {
                         classes:
                             ' govuk-date-input__input--month govuk-input--width-2',
                         name: 'month',
-                        value: `data['question-${questionNumberString}-issueDate-month']`,
+                        value: nunjucksExpression(
+                            `data['question-${questionNumberString}-issueDate-month']`
+                        ),
                     },
                     {
                         classes:
                             'govuk-date-input__input--year govuk-input--width-4',
                         name: 'year',
-                        value: `data['question-${questionNumberString}-issueDate-year']`,
+                        value: nunjucksExpression(
+                            `data['question-${questionNumberString}-issueDate-year']`
+                        ),
                     },
                 ],
                 namePrefix: `question-${questionNumberString}-issueDate`,
@@ -857,25 +909,31 @@ function generateField({
                 hint: {
                     text: 'For example, 31 3 2016', // hardcoded hint text
                 },
-                id: `question-${questionNumberString}`,
+                id: `question-${questionNumberString}-expiryDate`,
                 items: [
                     {
                         classes:
                             'govuk-date-input__input--day govuk-input--width-2',
                         name: 'day',
-                        value: `data['question-${questionNumberString}-expiryDate-day']`,
+                        value: nunjucksExpression(
+                            `data['question-${questionNumberString}-expiryDate-day']`
+                        ),
                     },
                     {
                         classes:
                             ' govuk-date-input__input--month govuk-input--width-2',
                         name: 'month',
-                        value: `data['question-${questionNumberString}-expiryDate-month']`,
+                        value: nunjucksExpression(
+                            `data['question-${questionNumberString}-expiryDate-month']`
+                        ),
                     },
                     {
                         classes:
                             'govuk-date-input__input--year govuk-input--width-4',
                         name: 'year',
-                        value: `data['question-${questionNumberString}-expiryDate-year']`,
+                        value: nunjucksExpression(
+                            `data['question-${questionNumberString}-expiryDate-year']`
+                        ),
                     },
                 ],
                 namePrefix: `question-${questionNumberString}-expiryDate`,
@@ -897,7 +955,9 @@ function generateField({
                     text: 'Nationality',
                 },
                 name: `question-${questionNumberString}-nationality`,
-                value: `data['question-${questionNumberString}-nationality']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}-nationality']`
+                ),
             };
 
             if (fieldItem.required) {
@@ -909,7 +969,9 @@ function generateField({
         case 'single_choice':
             items = fieldItem.options?.map((option: string) => {
                 return {
-                    checked: `data['question-${questionNumberString}'] == '${option.replace(/'/g, "\\'")}'`,
+                    checked: nunjucksExpression(
+                        `data['question-${questionNumberString}'] == ${nunjucksString(option)}`
+                    ),
                     text: option,
                     value: option,
                 };
@@ -952,7 +1014,9 @@ function generateField({
                     text: fieldItem.question_text,
                 },
                 name: `question-${questionNumberString}`,
-                value: `data['question-${questionNumberString}']`,
+                value: nunjucksExpression(
+                    `data['question-${questionNumberString}']`
+                ),
             };
             if (fieldItem.required) {
                 macroOptions.attributes['data-required-error-text'] =

@@ -451,7 +451,7 @@
   <script src="{{ assetPath }}/ace-editor-src-min/ext-language_tools.js" type="text/javascript" charset="utf-8"></script>
   <script src="{{ assetPath }}/ace-linters/ace-linters.js" type="text/javascript" charset="utf-8"></script>
   <script src="{{ assetPath }}/mermaid/mermaid.min.js" type="text/javascript" charset="utf-8"></script>
-  <script>
+  <script nonce="{{ cspNonce }}">
     // Enable autocompletion
     ace.require("ace/ext/language_tools");
 

@@ -13,6 +13,7 @@ const prototypeId1 = new mongoose.Types.ObjectId();
 const prototypeId2 = new mongoose.Types.ObjectId();
 const prototypeId3 = new mongoose.Types.ObjectId();
 const prototypeId4 = new mongoose.Types.ObjectId();
+const prototypeId5 = new mongoose.Types.ObjectId();
 
 // Users
 // password is password123
@@ -161,6 +162,61 @@ const prototypeData4: IPrototypeData = {
     sharedWithUserIds: [],
     workspaceId: new mongoose.Types.ObjectId().toString(),
 };
+// One question of every answer type, ending with a branching question
+const answerTypes = [
+    'address',
+    'bank_details',
+    'country',
+    'date',
+    'date_of_birth',
+    'email',
+    'emergency_contact_details',
+    'file_upload',
+    'gbp_currency_amount',
+    'multiple_choice',
+    'name',
+    'national_insurance_number',
+    'nationality',
+    'passport_information',
+    'phone_number',
+    'single_choice',
+    'tax_code',
+    'text',
+    'text_area',
+    'vat_registration_number',
+];
+const prototypeData5: IPrototypeData = {
+    ...prototypeData1,
+    _id: prototypeId5 as unknown as mongoose.Schema.Types.ObjectId,
+    creatorUserId: userId2.toString(),
+    id: prototypeId5.toString(),
+    json: {
+        ...prototypeData1.json,
+        questions: [
+            ...answerTypes.map((answerType, index) => ({
+                answer_type: answerType,
+                next_question_value: index + 2,
+                options: ['Red', 'Green', 'Blue'],
+                question_text: `Question about ${answerType}`,
+                required: true,
+            })),
+            {
+                answer_type: 'branching_choice',
+                next_question_value: undefined,
+                options_branching: [
+                    { next_question_value: -1, text_value: 'Yes' },
+                    { next_question_value: -1, text_value: 'No' },
+                ],
+                question_text: 'Question about branching_choice',
+                required: true,
+            },
+        ],
+        title: 'Test Prototype 5',
+    },
+    livePrototypePublic: true,
+    sharedWithUserIds: [],
+    workspaceId: new mongoose.Types.ObjectId().toString(),
+};
 
 // Workspaces
 const user1PersonalWorkspace: IWorkspace = {
@@ -203,6 +259,7 @@ const allPrototypes: IPrototypeData[] = [
     prototypeData2,
     prototypeData3,
     prototypeData4,
+    prototypeData5,
 ];
 const allWorkspaces: IWorkspace[] = [
     user1PersonalWorkspace,
@@ -219,6 +276,7 @@ export {
     prototypeData2,
     prototypeData3,
     prototypeData4,
+    prototypeData5,
     prototypeId1,
     prototypeId2,
     prototypeId3,
