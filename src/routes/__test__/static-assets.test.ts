@@ -88,6 +88,20 @@ describe('setupStaticAssets', () => {
         );
     });
 
+    it('lets the browser revalidate the app GOV.UK CSS instead of re-downloading it', async () => {
+        const app = express();
+        setupStaticAssets(app, dirname);
+
+        const first = await request(app).get('/assets/css/govuk-app.css');
+        expect(first.header['cache-control']).toBe('no-cache');
+        expect(first.header.etag).toBeDefined();
+
+        const second = await request(app)
+            .get('/assets/css/govuk-app.css')
+            .set('If-None-Match', first.header.etag);
+        expect(second.statusCode).toBe(304);
+    });
+
     it('fails at set-up, not per request, when the app styles cannot be compiled', () => {
         const emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'no-styles-'));
         try {

@@ -24,8 +24,10 @@ export function setupStaticAssets(app: express.Express, dirname: string) {
     );
 
     // Serve the app's own GOV.UK CSS, built from Sass with the Capgemini palette
+    // The browser keeps a copy but revalidates it with the ETag Express adds, so
+    // changed styles are picked up straight away and unchanged ones cost a 304
     app.get('/assets/css/govuk-app.css', (req: Request, res: Response) => {
-        res.type('text/css').send(appStyles);
+        res.type('text/css').set('Cache-Control', 'no-cache').send(appStyles);
     });
 
     // Serve GOV.UK CSS and JS assets
