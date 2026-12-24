@@ -32,6 +32,7 @@ export async function resetDatabase(): Promise<void> {
  * Store all the users, workspaces and prototypes from the mock test data.
  */
 export async function storeAllTestData(): Promise<void> {
+    await connectToPlaywrightDb();
     await User.bulkWrite(upsertOperations(allUsers));
     await Workspace.bulkWrite(upsertOperations(allWorkspaces));
     await Prototype.bulkWrite(upsertOperations(allPrototypes));
@@ -41,6 +42,7 @@ export async function storeAllTestData(): Promise<void> {
  * Store user1 and their personal workspace, so that tests can sign in.
  */
 export async function storeUser1(): Promise<void> {
+    await connectToPlaywrightDb();
     await User.bulkWrite(upsertOperations([user1]));
     await Workspace.bulkWrite(upsertOperations([user1PersonalWorkspace]));
 }
