@@ -60,7 +60,9 @@ describe('generateCheckAnswersPage', () => {
     let getCheckAnswersFooterMocked: jest.Mock;
     let generateCheckAnswersPage: (
         data: TemplateData,
-        urlPrefix: string
+        urlPrefix: string,
+        seenQuestions?: string[],
+        includeCsrfToken?: boolean
     ) => string;
     beforeEach(async () => {
         getCheckAnswersHeaderMocked = jest.fn(() => '<header>');
@@ -84,12 +86,27 @@ describe('generateCheckAnswersPage', () => {
         expect(getCheckAnswersHeaderMocked).toHaveBeenCalledWith(
             data.title
         );
-        expect(getCheckAnswersFooterMocked).toHaveBeenCalledWith(urlPrefix);
+        expect(getCheckAnswersFooterMocked).toHaveBeenCalledWith(
+            urlPrefix,
+            false
+        );
         expect(formatHtmlMocked).toHaveBeenCalled();
         expect(result).toContain('<formatted>');
         expect(result).toContain('<header>');
         expect(result).toContain('<footer>');
         expect(result).toContain('govukSummaryList');
+    });
+
+    it('passes includeCsrfToken to the check answers footer', () => {
+        const data = {
+            questions: [{ answer_type: 'text', question_text: 'Q1' }],
+            title: 'Test Form',
+        } as TemplateData;
+        generateCheckAnswersPage(data, urlPrefix, undefined, true);
+        expect(getCheckAnswersFooterMocked).toHaveBeenCalledWith(
+            urlPrefix,
+            true
+        );
     });
 
     it('includes the correct number of question rows in the check answers page', () => {
@@ -277,7 +294,8 @@ describe('generateQuestionPage', () => {
     let generateQuestionPage: (
         data: TemplateData,
         urlPrefix: string,
-        questionIndex: number
+        questionIndex: number,
+        includeCsrfToken?: boolean
     ) => string;
     let getQuestionHeaderMocked: jest.Mock;
     let getQuestionFooterMocked: jest.Mock;
@@ -339,6 +357,7 @@ describe('generateQuestionPage', () => {
         expect(getQuestionHeaderMocked).toHaveBeenCalledWith({
             detailedExplanation: undefined,
             formAction: `/${urlPrefix}/question-1/submit`,
+            includeCsrfToken: false,
             questionNumber: 1,
             questionTitle: 'Q1',
             showProgressIndicators: true,
@@ -351,6 +370,7 @@ describe('generateQuestionPage', () => {
                 question_title: 'Q2 Title',
             },
             formAction: `/${urlPrefix}/question-2/submit`,
+            includeCsrfToken: false,
             questionNumber: 2,
             questionTitle: 'Q2',
             showProgressIndicators: true,
@@ -360,6 +380,7 @@ describe('generateQuestionPage', () => {
         expect(getQuestionHeaderMocked).toHaveBeenCalledWith({
             detailedExplanation: undefined,
             formAction: `/${urlPrefix}/question-3/submit`,
+            includeCsrfToken: false,
             questionNumber: 3,
             questionTitle: 'Q3',
             showProgressIndicators: true,
@@ -367,6 +388,18 @@ describe('generateQuestionPage', () => {
             totalQuestions: data.questions.length,
         });
         expect(getQuestionHeaderMocked).toHaveBeenCalledTimes(3);
+    });
+
+    it('passes includeCsrfToken to the question header', () => {
+        const data = {
+            questions: [{ question_text: 'Q1' }],
+            show_progress_indicators: false,
+            title: 'Test Form',
+        } as TemplateData;
+        generateQuestionPage(data, urlPrefix, 0, true);
+        expect(getQuestionHeaderMocked).toHaveBeenCalledWith(
+            expect.objectContaining({ includeCsrfToken: true })
+        );
     });
 
     it.each([

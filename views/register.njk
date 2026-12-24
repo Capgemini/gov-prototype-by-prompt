@@ -146,6 +146,9 @@
       fetch('/user/register', {
         method: 'POST',
         body: data,
+        headers: {
+          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+        },
         credentials: 'include'
       }).then(async response => {
         const responseJson = await response.json();

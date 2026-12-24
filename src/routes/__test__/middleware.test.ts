@@ -99,7 +99,11 @@ describe('attachRequestData', () => {
 
     it('should set anonymous user and body attributes on active span if enabled', () => {
         const req = httpMocks.createRequest({
-            body: { foo: 'bar', password: 'keep-secret-value' },
+            body: {
+                _csrf: 'csrf-token-value',
+                foo: 'bar',
+                password: 'keep-secret-value',
+            },
         });
         const res = httpMocks.createResponse();
         attachRequestData(req, res, nextFunctionMock);
@@ -109,7 +113,7 @@ describe('attachRequestData', () => {
         );
         expect(activeSpanMock.setAttribute).toHaveBeenCalledWith(
             'request.body',
-            JSON.stringify({ foo: 'bar', password: '***' })
+            JSON.stringify({ _csrf: '***', foo: 'bar', password: '***' })
         );
         expect(nextFunctionMock).toHaveBeenCalled();
     });
@@ -867,6 +871,127 @@ describe('verifyNotUser', () => {
     );
 });
 
+describe('csrfErrorHandler', () => {
+    let csrfErrorHandler: (
+        err: unknown,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        req: any,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        res: any,
+        next: NextFunction
+    ) => void;
+    beforeEach(async () => {
+        ({ csrfErrorHandler } = await import('../middleware'));
+    });
+
+    it.each([
+        [
+            'empty',
+            {
+                message:
+                    'Sorry, we could not complete your request. Refresh the page and try again.',
+            },
+            '',
+            {},
+        ],
+        ['iframe', undefined, 'invalid-request.njk', { insideIframe: true }],
+        ['document', undefined, 'invalid-request.njk', { insideIframe: false }],
+    ] as const)(
+        'should return 403 for an invalid CSRF token (sec-fetch-dest=%s)',
+        (secFetchDest, jsonData, renderView, renderData) => {
+            const error = Object.assign(new Error('invalid csrf token'), {
+                code: 'EBADCSRFTOKEN',
+            });
+            const req = httpMocks.createRequest({
+                headers: { 'sec-fetch-dest': secFetchDest },
+            });
+            const res = httpMocks.createResponse();
+
+            csrfErrorHandler(error, req, res, nextFunctionMock);
+
+            expect(res.statusCode).toBe(403);
+            if (jsonData) expect(res._getJSONData()).toEqual(jsonData);
+            expect(res._getRenderView()).toBe(renderView);
+            expect(res._getRenderData()).toEqual(renderData);
+            expect(nextFunctionMock).not.toHaveBeenCalled();
+        }
+    );
+
+    it.each([
+        ['X-CSRF-Token header', { 'x-csrf-token': 'bad-token' }],
+        [
+            'JSON content type',
+            { 'content-length': '2', 'content-type': 'application/json' },
+        ],
+        ['JSON accept header', { accept: 'application/json' }],
+    ])(
+        'should return JSON for an invalid CSRF token with no sec-fetch-dest and %s',
+        (_, headers) => {
+            const error = Object.assign(new Error('invalid csrf token'), {
+                code: 'EBADCSRFTOKEN',
+            });
+            const req = httpMocks.createRequest({ headers, method: 'POST' });
+            const res = httpMocks.createResponse();
+
+            csrfErrorHandler(error, req, res, nextFunctionMock);
+
+            expect(res.statusCode).toBe(403);
+            expect(res._getJSONData()).toEqual({
+                message:
+                    'Sorry, we could not complete your request. Refresh the page and try again.',
+            });
+            expect(res._getRenderView()).toBe('');
+            expect(nextFunctionMock).not.toHaveBeenCalled();
+        }
+    );
+
+    it('should render HTML for an invalid CSRF token from a form with no sec-fetch-dest', () => {
+        const error = Object.assign(new Error('invalid csrf token'), {
+            code: 'EBADCSRFTOKEN',
+        });
+        const req = httpMocks.createRequest({
+            headers: {
+                accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
+                'content-type': 'application/x-www-form-urlencoded',
+            },
+            method: 'POST',
+        });
+        const res = httpMocks.createResponse();
+
+        csrfErrorHandler(error, req, res, nextFunctionMock);
+
+        expect(res.statusCode).toBe(403);
+        expect(res._getRenderView()).toBe('invalid-request.njk');
+        expect(res._getRenderData()).toEqual({ insideIframe: false });
+        expect(nextFunctionMock).not.toHaveBeenCalled();
+    });
+
+    it('should call next(err) if headers already sent', () => {
+        const error = Object.assign(new Error('invalid csrf token'), {
+            code: 'EBADCSRFTOKEN',
+        });
+        const req = httpMocks.createRequest();
+        const res = httpMocks.createResponse();
+        res.headersSent = true;
+
+        csrfErrorHandler(error, req, res, nextFunctionMock);
+
+        expect(nextFunctionMock).toHaveBeenCalledWith(error);
+    });
+
+    it.each([new Error('Test error'), 'string error', null, undefined])(
+        'should call next(err) for errors that are not CSRF errors (err=%s)',
+        (error) => {
+            const req = httpMocks.createRequest();
+            const res = httpMocks.createResponse();
+
+            csrfErrorHandler(error, req, res, nextFunctionMock);
+
+            expect(nextFunctionMock).toHaveBeenCalledWith(error);
+            expect(res.statusCode).toBe(200);
+        }
+    );
+});
 describe('errorHandler', () => {
     let errorHandler: (
         // eslint-disable-next-line @typescript-eslint/no-explicit-any

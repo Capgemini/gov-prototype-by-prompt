@@ -14,6 +14,7 @@ export interface FieldGeneratorOptions {
 export interface QuestionHeaderOptions {
     detailedExplanation?: ITemplateDetailedExplanation;
     formAction: string;
+    includeCsrfToken?: boolean;
     questionNumber: number;
     questionTitle: string;
     showProgressIndicators: boolean;

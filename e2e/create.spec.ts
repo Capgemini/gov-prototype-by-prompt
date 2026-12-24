@@ -6,21 +6,11 @@ import {
     disconnectPlaywrightDb,
     resetDatabase,
 } from '../config/playwright/playwright-db';
+import { signIn } from './utils';
 
 test.beforeEach(async ({ page }) => {
     await resetDatabase();
-
-    const response = await page.request.post(
-        'http://localhost:3001/user/sign-in',
-        {
-            data: {
-                email: user1.email,
-                password: 'password123',
-            },
-        }
-    );
-    expect(response.status()).toBe(204);
-
+    await signIn(page);
     await page.goto('http://localhost:3001/create');
 });
 

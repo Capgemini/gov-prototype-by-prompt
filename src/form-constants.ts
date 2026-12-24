@@ -7,12 +7,19 @@ import {
 } from './types';
 import { getHmrcAssetsVersion } from './utils';
 
+// Hidden form field containing the CSRF token, rendered by Nunjucks
+const csrfTokenField = `<input type="hidden" name="_csrf" value="{{ csrfToken }}">`;
+
 /**
  * Generate the footer text for the check answers page.
  * @param {string} urlPrefix The URL prefix for the prototype, typically the prototype ID
+ * @param {boolean} [includeCsrfToken] Whether to include a hidden CSRF token field in the form
  * @returns {string} The footer HTML text for the check answers page
  */
-export function getCheckAnswersFooter(urlPrefix: string): string {
+export function getCheckAnswersFooter(
+    urlPrefix: string,
+    includeCsrfToken = false
+): string {
     return [
         `<h2 class="govuk-heading-m">`,
         `  Now send your answers`,
@@ -23,6 +30,7 @@ export function getCheckAnswersFooter(urlPrefix: string): string {
         `</p>`,
         ``,
         `<form action="/${urlPrefix}/confirmation" method="post" novalidate>`,
+        ...(includeCsrfToken ? [`  ${csrfTokenField}`] : []),
         ``,
         `  {{ govukButton({`,
         `    text: "Accept and send"`,
@@ -233,6 +241,7 @@ export function getQuestionFooter(): string {
  * @param {QuestionHeaderOptions} opts Options for the header
  * @param {ITemplateDetailedExplanation} [opts.detailedExplanation] The detailed explanation for the question, if any
  * @param {string} opts.formAction The form action URL for the multi-page form
+ * @param {boolean} [opts.includeCsrfToken] Whether to include a hidden CSRF token field in the form
  * @param {number} opts.questionNumber The question number in the form
  * @param {string} opts.questionTitle The current question title
  * @param {boolean} opts.showProgressIndicators Whether to show progress indicators to the user
@@ -243,6 +252,7 @@ export function getQuestionFooter(): string {
 export function getQuestionHeader({
     detailedExplanation,
     formAction,
+    includeCsrfToken = false,
     questionNumber,
     questionTitle,
     showProgressIndicators,
@@ -269,6 +279,7 @@ export function getQuestionHeader({
         `  <div class="govuk-grid-row">`,
         `    <div class="govuk-grid-column-two-thirds">`,
         `      <form action="${formAction}" method="post" novalidate>`,
+        ...(includeCsrfToken ? [`        ${csrfTokenField}`] : []),
         ...(showProgressIndicators
             ? [
                   `      <span class="govuk-caption-l">Question ${String(

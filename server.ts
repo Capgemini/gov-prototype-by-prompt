@@ -1,7 +1,8 @@
+import csurf from '@dr.pogodin/csurf';
 import bodyParser from 'body-parser';
 import compression from 'compression';
 import 'dotenv/config';
-import express, { Request, Response } from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import session from 'express-session';
 import helmet from 'helmet';
@@ -22,6 +23,7 @@ import { adminRouter } from './src/routes/admin-routes';
 import { helpRouter } from './src/routes/help-routes';
 import {
     attachRequestData,
+    csrfErrorHandler,
     errorHandler,
     notFoundHandler,
     verifyUser,
@@ -164,6 +166,26 @@ if (envVars.RATE_LIMITER_ENABLED) {
     app.use(limiter);
 }
 
+// Protect against cross-site request forgery (CSRF) using the session to store
+// the secret. Tokens are validated on all state-changing requests (anything
+// other than GET, HEAD and OPTIONS) and must be sent in the `_csrf` body field
+// or the `X-CSRF-Token` header.
+// This must stay before all routes: requests without a valid token are then
+// rejected with the same response whether or not the URL exists, so they
+// cannot be used to find out which URLs exist.
+app.use(csurf());
+// Only create the token when it is read, e.g. when a page is rendered, rather
+// than on every request (health checks, JSON API calls, etc.)
+app.use((req: Request, res: Response, next: NextFunction) => {
+    let csrfToken: string | undefined;
+    Object.defineProperty(res.locals, 'csrfToken', {
+        configurable: true,
+        enumerable: true,
+        get: () => (csrfToken ??= req.csrfToken()),
+    });
+    next();
+});
+
 // Tell all bots that they are not allowed to crawl the site
 app.get('/robots.txt', (req: Request, res: Response) => {
     res.type('text/plain');
@@ -185,6 +207,7 @@ app.use('/help', helpRouter);
 app.use(verifyUser, notFoundHandler);
 
 // Attach middleware to handle errors
+app.use(csrfErrorHandler);
 app.use(errorHandler);
 
 // Start the server

@@ -12,6 +12,7 @@ import { IPrototypeData } from '../types/schemas/prototype-schema';
 import { IUser } from '../types/schemas/user-schema';
 import {
     getEnvironmentVariables,
+    isScriptRequest,
     prepareJsonValidationErrorMessage,
 } from '../utils';
 
@@ -58,10 +59,12 @@ export const attachRequestData = (
 
         // Log the body if it exists
         if (req.body) {
-            // Remove sensitive information from the body
+            // Remove sensitive information from the body, including the CSRF
+            // token sent in the `_csrf` field of form submissions
             const body = structuredClone(req.body) as Record<string, unknown>;
             for (const key of Object.keys(body)) {
                 if (
+                    key.toLowerCase().includes('csrf') ||
                     key.toLowerCase().includes('password') ||
                     key.toLowerCase().includes('secret')
                 ) {
@@ -143,7 +146,7 @@ export const verifyLivePrototype = async (
         }
 
         // Send the response
-        if (secFetchDest === 'empty') {
+        if (isScriptRequest(req)) {
             res.status(status).json({ message });
         } else {
             res.status(status).render(render, {
@@ -201,7 +204,7 @@ export const verifyLivePrototype = async (
     }
 
     // Send the response
-    if (secFetchDest === 'empty') {
+    if (isScriptRequest(req)) {
         res.status(status).json({ message });
     } else {
         res.status(status).render(render, {
@@ -226,7 +229,7 @@ export const verifyPrototype = async (
         !(await canUserAccessPrototype(user.id, prototypeData.id))
     ) {
         const secFetchDest = req.header('sec-fetch-dest');
-        if (secFetchDest === 'empty') {
+        if (isScriptRequest(req)) {
             res.status(404).json({ message: 'Prototype not found' });
             return;
         }
@@ -266,7 +269,7 @@ export const verifyUser = async (
             next();
             return;
         } else {
-            if (secFetchDest === 'empty') {
+            if (isScriptRequest(req)) {
                 res.status(403).json({
                     message: 'Your account has been deactivated',
                 });
@@ -284,7 +287,7 @@ export const verifyUser = async (
             res.redirect('/user/sign-in'); // Redirect to sign in if on homepage
             return;
         }
-        if (secFetchDest === 'empty') {
+        if (isScriptRequest(req)) {
             res.status(401).json({ message: 'You are not signed in' });
             return;
         }
@@ -316,7 +319,7 @@ export const verifyAdminUser = async (
 
         // Stop if the user is deactivated
         if (!user.isActive) {
-            if (secFetchDest === 'empty') {
+            if (isScriptRequest(req)) {
                 res.status(403).json({
                     message: 'Your account has been deactivated',
                 });
@@ -332,7 +335,7 @@ export const verifyAdminUser = async (
             next();
             return;
         } else {
-            if (secFetchDest === 'empty') {
+            if (isScriptRequest(req)) {
                 res.status(404).json({ message: 'Page not found' });
                 return;
             }
@@ -347,7 +350,7 @@ export const verifyAdminUser = async (
             res.redirect('/user/sign-in'); // Redirect to sign in if on homepage
             return;
         }
-        if (secFetchDest === 'empty') {
+        if (isScriptRequest(req)) {
             res.status(401).json({ message: 'You are not signed in' });
             return;
         }
@@ -376,6 +379,44 @@ export const verifyNotUser = async (
         res.redirect('/'); // Redirect to home if user is already logged in
     } else {
         next();
+    }
+};
+
+/**
+ * Middleware to handle invalid or missing CSRF tokens, e.g. when the session
+ * has expired or the request came from another site. Any other error is passed
+ * on to the next error handler.
+ *
+ * The CSRF check runs before routing, so this handles requests to every URL,
+ * including ones that do not exist. The response must depend only on the
+ * request headers, never on the URL, so that a request without a valid token
+ * cannot be used to find out which URLs exist.
+ */
+export const csrfErrorHandler = (
+    err: unknown,
+    req: Request,
+    res: Response,
+    next: NextFunction
+) => {
+    if (
+        typeof err !== 'object' ||
+        err === null ||
+        (err as { code?: unknown }).code !== 'EBADCSRFTOKEN' ||
+        res.headersSent
+    ) {
+        next(err);
+        return;
+    }
+
+    if (isScriptRequest(req)) {
+        res.status(403).json({
+            message:
+                'Sorry, we could not complete your request. Refresh the page and try again.',
+        });
+    } else {
+        res.status(403).render('invalid-request.njk', {
+            insideIframe: req.header('sec-fetch-dest') === 'iframe',
+        });
     }
 };
 
@@ -432,7 +473,7 @@ export const errorHandler = (
 
     // Wrap the error message in JSON if the request is an API call
     if (!res.headersSent) {
-        if (req.header('sec-fetch-dest') === 'empty') {
+        if (isScriptRequest(req)) {
             res.status(500).json({
                 message:
                     'Sorry, there is a problem with the service. If this persists, please contact support' +
@@ -456,7 +497,7 @@ export const errorHandler = (
  */
 export const notFoundHandler = (req: Request, res: Response) => {
     const secFetchDest = req.header('sec-fetch-dest');
-    if (secFetchDest === 'empty') {
+    if (isScriptRequest(req)) {
         res.status(404).json({ message: 'Page not found' });
         return;
     }
