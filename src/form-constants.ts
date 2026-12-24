@@ -1,5 +1,6 @@
 // Fixed text at the top of the template before the form fields
 
+import { nunjucksString, nunjucksText } from './nunjucks-source';
 import {
     PrototypeDesignSystemsType,
     QuestionHeaderOptions,
@@ -52,8 +53,8 @@ export function getCheckAnswersFooter(
 export function getCheckAnswersHeader(title: string): string {
     return [
         `{% extends "form-base.njk" %}`,
-        `{% set pageTitle = "Check your answers – ${title}" %}`,
-        `{% set serviceTitle = "${title}" %}`,
+        `{% set pageTitle = ${nunjucksString(`Check your answers – ${title}`)} %}`,
+        `{% set serviceTitle = ${nunjucksString(title)} %}`,
         ``,
         `{% block containerStart %}`,
         `  {% if backLinkHref is defined %}`,
@@ -87,22 +88,22 @@ export function getConfirmationPage(data: TemplateData): string {
         data.form_type.slice(1).toLowerCase();
     return [
         `{% extends "form-base.njk" %}`,
-        `{% set pageTitle = "${formType} complete – ${data.title}" %}`,
-        `{% set serviceTitle = "${data.title}" %}`,
+        `{% set pageTitle = ${nunjucksString(`${formType} complete – ${data.title}`)} %}`,
+        `{% set serviceTitle = ${nunjucksString(data.title)} %}`,
         ``,
         `{% block content %}`,
         `  <div class="govuk-grid-row">`,
         `    <div class="govuk-grid-column-two-thirds">`,
         ``,
         `      {{ govukPanel({`,
-        `        titleText: "${formType} complete"`,
+        `        titleText: ${nunjucksString(`${formType} complete`)}`,
         `      }) }}`,
         ``,
         `      <h2 class="govuk-heading-m">`,
         `        What happens next`,
         `      </h2>`,
         ``,
-        `      {{ "${data.what_happens_next.replace(/\n/g, '\\n').replace(/"/g, '\\"')}" | govukMarkdown | safe }}`,
+        `      {{ ${nunjucksString(data.what_happens_next)} | govukMarkdown | safe }}`,
         ``,
         `      <p class="govuk-body">`,
         `        <a href="#">What did you think of this service?</a> (takes 30 seconds)`,
@@ -261,8 +262,8 @@ export function getQuestionHeader({
 }: QuestionHeaderOptions): string {
     return [
         `{% extends "form-base.njk" %}`,
-        `{% set pageTitle = "${questionTitle} – ${title}" %}`,
-        `{% set serviceTitle = "${title}" %}`,
+        `{% set pageTitle = ${nunjucksString(`${questionTitle} – ${title}`)} %}`,
+        `{% set serviceTitle = ${nunjucksString(title)} %}`,
         ``,
         `{% block containerStart %}`,
         `  {% if backLinkHref is defined %}`,
@@ -289,8 +290,8 @@ export function getQuestionHeader({
             : []),
         ...(detailedExplanation
             ? [
-                  `      <h1 class="govuk-heading-l">${detailedExplanation.question_title}</h1>`,
-                  `      {{ "${detailedExplanation.explanation_text.replace(/\n/g, '\\n').replace(/"/g, '\\"')}" | govukMarkdown | safe }}`,
+                  `      <h1 class="govuk-heading-l">${nunjucksText(detailedExplanation.question_title)}</h1>`,
+                  `      {{ ${nunjucksString(detailedExplanation.explanation_text)} | govukMarkdown | safe }}`,
               ]
             : []),
         ``,
@@ -306,7 +307,7 @@ export function getQuestionHeader({
 export function getStartPage(data: TemplateData, urlPrefix: string): string {
     return [
         `{% extends "form-base.njk" %}`,
-        `{% set pageTitle = "${data.title}" %}`,
+        `{% set pageTitle = ${nunjucksString(data.title)} %}`,
         ``,
         `{% block containerStart %}`,
         `  {{ govukBreadcrumbs({`,
@@ -320,7 +321,7 @@ export function getStartPage(data: TemplateData, urlPrefix: string): string {
         `        href: "#"`,
         `      },`,
         `      {`,
-        `        text: "${data.title}"`,
+        `        text: ${nunjucksString(data.title)}`,
         `      }`,
         `    ]`,
         `  }) }}`,
@@ -333,10 +334,10 @@ export function getStartPage(data: TemplateData, urlPrefix: string): string {
         `    <div class="govuk-grid-column-two-thirds">`,
         ``,
         `      <h1 class="govuk-heading-xl">`,
-        `        ${data.title}`,
+        `        ${nunjucksText(data.title)}`,
         `      </h1>`,
         ``,
-        `      {{ "${data.description.replace(/\n/g, '\\n').replace(/"/g, '\\"')}" | govukMarkdown | safe }}`,
+        `      {{ ${nunjucksString(data.description)} | govukMarkdown | safe }}`,
         ``,
         `       <p class="govuk-body">Completing this form takes around ${String(data.duration)} minute${data.duration === 1 ? '' : 's'}.</p>`,
         ``,
@@ -344,7 +345,7 @@ export function getStartPage(data: TemplateData, urlPrefix: string): string {
         `        Before you start`,
         `      </h2>`,
         ``,
-        `      {{ "${data.before_you_start.replace(/\n/g, '\\n').replace(/"/g, '\\"')}" | govukMarkdown | safe }}`,
+        `      {{ ${nunjucksString(data.before_you_start)} | govukMarkdown | safe }}`,
         ``,
         `      {{ govukButton({`,
         `        text: "Start now",`,
