@@ -159,27 +159,6 @@ describe('redirectLogin', () => {
     });
 });
 
-describe('redirectLogout', () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let redirectLogout: (req: any, res: any) => void;
-    beforeEach(async () => {
-        ({ redirectLogout } = await import('../user-routes'));
-    });
-
-    it('should redirect permanently to log-out page', () => {
-        const request = httpMocks.createRequest({
-            method: 'GET',
-            url: '/logout',
-        });
-        const response = httpMocks.createResponse();
-
-        redirectLogout(request, response);
-
-        expect(response.statusCode).toBe(301);
-        expect(response._getRedirectUrl()).toBe('/user/log-out');
-    });
-});
-
 describe('renderManageAccountPage', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let renderManageAccountPage: (req: any, res: any) => void;

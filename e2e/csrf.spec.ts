@@ -212,3 +212,128 @@ test.describe('live prototype form submissions', () => {
         ).toBeVisible();
     });
 });
+
+test.describe('log out', () => {
+    test.beforeEach(async ({ page }) => {
+        await signIn(page);
+    });
+
+    test('signs the user out when the button is clicked', async ({ page }) => {
+        await page.goto('http://localhost:3001/user/manage-account');
+        await page.getByRole('button', { name: 'Log out' }).click();
+        await page.waitForURL('http://localhost:3001/user/sign-in');
+
+        await page.goto('http://localhost:3001/create');
+        await expect(
+            page.getByRole('heading', { name: 'You are not signed in' })
+        ).toBeVisible();
+    });
+
+    test('does not sign the user out with a GET request', async ({ page }) => {
+        const response = await page.request.get(
+            'http://localhost:3001/user/log-out',
+            { maxRedirects: 0 }
+        );
+        expect(response.status()).toBe(404);
+
+        await page.goto('http://localhost:3001/create');
+        await expect(
+            page.getByRole('textbox', { name: 'Describe the form or service' })
+        ).toBeVisible();
+    });
+
+    test('does not sign the user out without a CSRF token', async ({
+        page,
+    }) => {
+        const response = await page.request.post(
+            'http://localhost:3001/user/log-out',
+            { maxRedirects: 0 }
+        );
+        expect(response.status()).toBe(403);
+
+        await page.goto('http://localhost:3001/create');
+        await expect(
+            page.getByRole('textbox', { name: 'Describe the form or service' })
+        ).toBeVisible();
+    });
+});
+
+test.describe('live prototype data', () => {
+    let prototypeUrl: string;
+
+    /**
+     * Check whether the answer to question 1 is still saved in the session.
+     * @param {Page} page The Playwright page.
+     * @param {string} value The expected value of the question 1 field.
+     */
+    async function expectQuestionOneValue(
+        page: Page,
+        value: string
+    ): Promise<void> {
+        await page.goto(`${prototypeUrl}/question-1`);
+        await expect(
+            page.getByRole('textbox', {
+                name: prototypeData1.json.questions[0].question_text,
+            })
+        ).toHaveValue(value);
+    }
+
+    test.beforeEach(async ({ page }) => {
+        await signIn(page);
+
+        // Create a prototype and answer the first question
+        await page.goto('http://localhost:3001/create');
+        await page
+            .getByRole('textbox', { name: 'Describe the form or service' })
+            .fill('prompt text');
+        await page.getByRole('button', { name: 'Create prototype' }).click();
+        await page.waitForURL('http://localhost:3001/prototype/*');
+        prototypeUrl = page.url();
+
+        await page.goto(`${prototypeUrl}/question-1`);
+        await page
+            .getByRole('textbox', {
+                name: prototypeData1.json.questions[0].question_text,
+            })
+            .fill('Test User');
+        await page.getByRole('button', { name: 'Continue' }).click();
+        await page.waitForURL(`${prototypeUrl}/question-2`);
+    });
+
+    test('is kept when the confirmation page is loaded with a GET request', async ({
+        page,
+    }) => {
+        const response = await page.request.get(`${prototypeUrl}/confirmation`);
+        expect(response.status()).toBe(200);
+
+        await expectQuestionOneValue(page, 'Test User');
+    });
+
+    test('is cleared when the answers are sent', async ({ page }) => {
+        await page.goto(`${prototypeUrl}/check-answers`);
+        await page.getByRole('button', { name: 'Accept and send' }).click();
+        await page.waitForURL(`${prototypeUrl}/confirmation`);
+
+        await expectQuestionOneValue(page, '');
+    });
+
+    test('is kept when reset with a GET request', async ({ page }) => {
+        const response = await page.request.get(`${prototypeUrl}/reset`);
+        expect(response.status()).not.toBe(204);
+
+        await expectQuestionOneValue(page, 'Test User');
+    });
+
+    test('is cleared when reset with a POST request and CSRF token', async ({
+        page,
+    }) => {
+        // Get the token from the results page, which has the reset button
+        await page.goto(prototypeUrl);
+        const response = await page.request.post(`${prototypeUrl}/reset`, {
+            headers: { 'X-CSRF-Token': await getCsrfToken(page) },
+        });
+        expect(response.status()).toBe(204);
+
+        await expectQuestionOneValue(page, '');
+    });
+});

@@ -12,11 +12,14 @@
       <h1 class="govuk-heading-l">Your account has been deactivated</h1>
       <p class="govuk-body">Contact an admin user for assistance.</p>
       {% if not insideIframe %}
+        <form id="logOutForm" action="/user/log-out" method="post" novalidate>
+          <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+        </form>
         {{ govukButton({
           text: "Log out",
           classes: "govuk-button--secondary",
           type: "submit",
-          href: "/user/log-out",
+          attributes: { form: "logOutForm" },
           preventDoubleClick: true
         }) }}
       {% endif %}

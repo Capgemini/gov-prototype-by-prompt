@@ -39,11 +39,6 @@ export function redirectLogin(req: Request, res: Response) {
 }
 userRouter.get('/login', redirectLogin);
 
-export function redirectLogout(req: Request, res: Response) {
-    res.redirect(301, '/user/log-out');
-}
-userRouter.get('/logout', redirectLogout);
-
 // Render the registration page
 export function renderRegisterPage(req: Request, res: Response) {
     res.render('register.njk', {});
@@ -269,7 +264,9 @@ export function logOutUser(req: Request, res: Response) {
     req.session.livePrototypeHistory = {};
     res.redirect('/user/sign-in');
 }
-userRouter.get('/log-out', logOutUser);
+// Logging out changes the session, so it must be a POST request protected by
+// the CSRF token, so that other sites cannot log the user out
+userRouter.post('/log-out', logOutUser);
 
 /**
  * Render the workspaces page.
