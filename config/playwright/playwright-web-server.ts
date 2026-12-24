@@ -45,6 +45,9 @@ async function start(): Promise<void> {
         ...exampleEnvVars,
         MONGODB_URI: PLAYWRIGHT_MONGODB_URI,
         NODE_ENV: 'test',
+        // The whole suite signs in as the same user more times than the
+        // rate limiter allows
+        RATE_LIMITER_ENABLED: 'false',
     };
 
     appProcess = spawn(
