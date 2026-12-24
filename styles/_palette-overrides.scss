@@ -8,8 +8,10 @@
 // variables here, and darker or lighter shades are derived with color-mix().
 //
 // Each rule repeats the original selector, so it has the same specificity and
-// keeps the original rule order. Written against govuk-frontend 6.6.0: re-check
-// this file after upgrading govuk-frontend.
+// keeps the original rule order. Re-check this file after upgrading
+// govuk-frontend, then update the version below. A unit test fails until you do.
+//
+// govuk-frontend-version: 6.6.0
 //
 // Not covered, because they have no matching variable: the colour-coded tags
 // (purple, orange, yellow, teal, turquoise, magenta, pink) and the GOV.UK logo dot.
