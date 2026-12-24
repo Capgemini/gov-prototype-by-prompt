@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 
@@ -25,13 +25,32 @@ import { expectNoAccessibilityIssues, signIn } from './utils';
 const prototypeUrl = `/prototype/${prototypeData1.id}`;
 const everyAnswerTypeUrl = `/prototype/${prototypeData5.id}`;
 
+type PageTest = (fixtures: { page: Page }) => Promise<void>;
+
 // Each page is identified by its heading, to make sure that the right page is
 // checked rather than an error page
 interface PageToCheck {
     heading: string;
     name: string;
     url: string;
-    view: string;
+    // The view that renders the page, if it isn't generated
+    view?: string;
+}
+
+// The views that have a test, which is filled in as the tests are defined so
+// that the list can't differ from the tests
+const checkedViews = new Set<string>();
+
+/**
+ * Define a test that checks a page rendered from a view. The view is recorded
+ * as checked for the coverage test.
+ * @param {string} view The view that renders the page, e.g. home.njk.
+ * @param {string} title The title of the test.
+ * @param {Function} body The test, which must check the page for issues.
+ */
+function testView(view: string, title: string, body: PageTest): void {
+    checkedViews.add(view);
+    test(title, body);
 }
 
 const signedOutPages: PageToCheck[] = [
@@ -149,7 +168,7 @@ const adminPages: PageToCheck[] = [
 ];
 
 // These pages are generated, rather than being rendered from a view
-const livePrototypePages: Omit<PageToCheck, 'view'>[] = [
+const livePrototypePages: PageToCheck[] = [
     {
         heading: prototypeData5.json.title,
         name: 'start',
@@ -174,27 +193,26 @@ const livePrototypePages: Omit<PageToCheck, 'view'>[] = [
     },
 ];
 
-// Views that are checked by their own test, rather than from the lists above
-const otherCheckedViews = [
-    'account-deactivated.njk',
-    'invalid-request.njk',
-    'results.njk',
-];
-
 /**
  * Add a test for each page that checks it has no accessibility issues.
- * @param {object[]} pages The pages to check.
+ * @param {PageToCheck[]} pages The pages to check.
  */
-function testPages(pages: Omit<PageToCheck, 'view'>[]): void {
-    for (const { heading, name, url } of pages) {
-        test(`${name} page has no accessibility issues`, async ({ page }) => {
+function testPages(pages: PageToCheck[]): void {
+    for (const { heading, name, url, view } of pages) {
+        const title = `${name} page has no accessibility issues`;
+        const body: PageTest = async ({ page }) => {
             await page.goto(url);
             await expect(
                 page.getByRole('heading', { level: 1, name: heading })
             ).toBeVisible();
 
             await expectNoAccessibilityIssues(page);
-        });
+        };
+        if (view) {
+            testView(view, title, body);
+        } else {
+            test(title, body);
+        }
     }
 }
 
@@ -209,18 +227,12 @@ test.afterAll(async () => {
 
 test.describe('coverage', () => {
     test('every view is checked', () => {
-        const checkedViews = [
-            ...[...signedOutPages, ...signedInPages, ...adminPages].map(
-                ({ view }) => view
-            ),
-            ...otherCheckedViews,
-        ];
         // The other views extend template.njk, so it isn't a page itself
         const views = readdirSync(path.join(__dirname, '../views')).filter(
             (file) => file !== 'template.njk'
         );
 
-        expect([...new Set(checkedViews)].sort()).toEqual(views.sort());
+        expect([...checkedViews].sort()).toEqual(views.sort());
     });
 
     test('every type of question is checked', () => {
@@ -237,26 +249,28 @@ test.describe('coverage', () => {
 test.describe('signed out', () => {
     testPages(signedOutPages);
 
-    test('invalid request page has no accessibility issues', async ({
-        page,
-    }) => {
-        // Submit a form without a CSRF token
-        await page.goto('/user/sign-in');
-        await page.evaluate(() => {
-            const form = document.createElement('form');
-            form.method = 'post';
-            document.body.append(form);
-            form.submit();
-        });
-        await expect(
-            page.getByRole('heading', {
-                level: 1,
-                name: 'Sorry, we could not complete your request',
-            })
-        ).toBeVisible();
+    testView(
+        'invalid-request.njk',
+        'invalid request page has no accessibility issues',
+        async ({ page }) => {
+            // Submit a form without a CSRF token
+            await page.goto('/user/sign-in');
+            await page.evaluate(() => {
+                const form = document.createElement('form');
+                form.method = 'post';
+                document.body.append(form);
+                form.submit();
+            });
+            await expect(
+                page.getByRole('heading', {
+                    level: 1,
+                    name: 'Sorry, we could not complete your request',
+                })
+            ).toBeVisible();
 
-        await expectNoAccessibilityIssues(page);
-    });
+            await expectNoAccessibilityIssues(page);
+        }
+    );
 
     test('sign-in page has no accessibility issues when errors are shown', async ({
         page,
@@ -276,17 +290,19 @@ test.describe('signed in', () => {
 
     testPages(signedInPages);
 
-    test('deactivated account page has no accessibility issues', async ({
-        page,
-    }) => {
-        await updateUser1({ isActive: false });
-        await page.goto('/');
-        await expect(
-            page.getByRole('heading', { level: 1, name: 'deactivated' })
-        ).toBeVisible();
+    testView(
+        'account-deactivated.njk',
+        'deactivated account page has no accessibility issues',
+        async ({ page }) => {
+            await updateUser1({ isActive: false });
+            await page.goto('/');
+            await expect(
+                page.getByRole('heading', { level: 1, name: 'deactivated' })
+            ).toBeVisible();
 
-        await expectNoAccessibilityIssues(page);
-    });
+            await expectNoAccessibilityIssues(page);
+        }
+    );
 });
 
 test.describe('admin', () => {
@@ -304,19 +320,25 @@ test.describe('prototype', () => {
     });
 
     for (const tab of ['Overview', 'Structure', 'History', 'Sharing']) {
-        test(`${tab} tab has no accessibility issues`, async ({ page }) => {
-            await page.goto(`/prototype/${prototypeData2.id}`);
-            await page.getByRole('tab', { name: tab }).click();
-            await expect(
-                page.getByRole('tabpanel', { name: tab })
-            ).toBeVisible();
-            // The live prototype is checked too, so wait for it to load
-            await expect(
-                page.frameLocator('iframe').getByRole('heading', { level: 1 })
-            ).toBeVisible();
+        testView(
+            'results.njk',
+            `${tab} tab has no accessibility issues`,
+            async ({ page }) => {
+                await page.goto(`/prototype/${prototypeData2.id}`);
+                await page.getByRole('tab', { name: tab }).click();
+                await expect(
+                    page.getByRole('tabpanel', { name: tab })
+                ).toBeVisible();
+                // The live prototype is checked too, so wait for it to load
+                await expect(
+                    page
+                        .frameLocator('iframe')
+                        .getByRole('heading', { level: 1 })
+                ).toBeVisible();
 
-            await expectNoAccessibilityIssues(page);
-        });
+                await expectNoAccessibilityIssues(page);
+            }
+        );
     }
 
     test('JSON editor has no accessibility issues', async ({ page }) => {
