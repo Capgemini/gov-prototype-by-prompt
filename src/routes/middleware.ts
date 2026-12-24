@@ -384,7 +384,13 @@ export const verifyNotUser = async (
 
 /**
  * Middleware to handle invalid or missing CSRF tokens, e.g. when the session
- * has expired. Any other error is passed on to the next error handler.
+ * has expired or the request came from another site. Any other error is passed
+ * on to the next error handler.
+ *
+ * The CSRF check runs before routing, so this handles requests to every URL,
+ * including ones that do not exist. The response must depend only on the
+ * request headers, never on the URL, so that a request without a valid token
+ * cannot be used to find out which URLs exist.
  */
 export const csrfErrorHandler = (
     err: unknown,
@@ -405,10 +411,10 @@ export const csrfErrorHandler = (
     if (isScriptRequest(req)) {
         res.status(403).json({
             message:
-                'Your session has expired. Refresh the page and try again.',
+                'Sorry, we could not complete your request. Refresh the page and try again.',
         });
     } else {
-        res.status(403).render('session-expired.njk', {
+        res.status(403).render('invalid-request.njk', {
             insideIframe: req.header('sec-fetch-dest') === 'iframe',
         });
     }

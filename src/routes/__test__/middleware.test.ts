@@ -889,13 +889,13 @@ describe('csrfErrorHandler', () => {
             'empty',
             {
                 message:
-                    'Your session has expired. Refresh the page and try again.',
+                    'Sorry, we could not complete your request. Refresh the page and try again.',
             },
             '',
             {},
         ],
-        ['iframe', undefined, 'session-expired.njk', { insideIframe: true }],
-        ['document', undefined, 'session-expired.njk', { insideIframe: false }],
+        ['iframe', undefined, 'invalid-request.njk', { insideIframe: true }],
+        ['document', undefined, 'invalid-request.njk', { insideIframe: false }],
     ] as const)(
         'should return 403 for an invalid CSRF token (sec-fetch-dest=%s)',
         (secFetchDest, jsonData, renderView, renderData) => {
@@ -938,7 +938,7 @@ describe('csrfErrorHandler', () => {
             expect(res.statusCode).toBe(403);
             expect(res._getJSONData()).toEqual({
                 message:
-                    'Your session has expired. Refresh the page and try again.',
+                    'Sorry, we could not complete your request. Refresh the page and try again.',
             });
             expect(res._getRenderView()).toBe('');
             expect(nextFunctionMock).not.toHaveBeenCalled();
@@ -961,7 +961,7 @@ describe('csrfErrorHandler', () => {
         csrfErrorHandler(error, req, res, nextFunctionMock);
 
         expect(res.statusCode).toBe(403);
-        expect(res._getRenderView()).toBe('session-expired.njk');
+        expect(res._getRenderView()).toBe('invalid-request.njk');
         expect(res._getRenderData()).toEqual({ insideIframe: false });
         expect(nextFunctionMock).not.toHaveBeenCalled();
     });

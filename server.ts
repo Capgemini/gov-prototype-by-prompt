@@ -170,6 +170,9 @@ if (envVars.RATE_LIMITER_ENABLED) {
 // the secret. Tokens are validated on all state-changing requests (anything
 // other than GET, HEAD and OPTIONS) and must be sent in the `_csrf` body field
 // or the `X-CSRF-Token` header.
+// This must stay before all routes: requests without a valid token are then
+// rejected with the same response whether or not the URL exists, so they
+// cannot be used to find out which URLs exist.
 app.use(csurf());
 // Only create the token when it is read, e.g. when a page is rendered, rather
 // than on every request (health checks, JSON API calls, etc.)

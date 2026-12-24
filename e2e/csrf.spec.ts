@@ -8,8 +8,8 @@ import {
 } from '../config/playwright/playwright-db';
 import { getCsrfToken, signIn } from './utils';
 
-const sessionExpiredMessage =
-    'Your session has expired. Refresh the page and try again.';
+const invalidRequestMessage =
+    'Sorry, we could not complete your request. Refresh the page and try again.';
 
 /**
  * Send a sign-in request using fetch from within the page.
@@ -65,15 +65,91 @@ test.describe('fetch requests', () => {
         const response = await fetchSignIn(page);
 
         expect(response.status).toBe(403);
-        expect(response.body).toEqual({ message: sessionExpiredMessage });
+        expect(response.body).toEqual({ message: invalidRequestMessage });
     });
 
     test('are rejected with an invalid CSRF token', async ({ page }) => {
         const response = await fetchSignIn(page, 'invalid-token');
 
         expect(response.status).toBe(403);
-        expect(response.body).toEqual({ message: sessionExpiredMessage });
+        expect(response.body).toEqual({ message: invalidRequestMessage });
     });
+});
+
+test.describe('requests without a CSRF token', () => {
+    const existingUrls = ['/user/sign-in', '/create'];
+    const missingUrls = ['/does-not-exist', '/user/does-not-exist'];
+
+    /**
+     * Send a POST request without a CSRF token and return what an attacker
+     * could observe about the response.
+     * @param {Page} page The Playwright page, whose cookies are sent.
+     * @param {string} url The URL path to send the request to.
+     * @param {Record<string, string>} headers The request headers.
+     * @param {string} data The request body.
+     * @returns {Promise<{ body: string; contentType?: string; status: number }>} The response details.
+     */
+    async function postWithoutToken(
+        page: Page,
+        url: string,
+        headers: Record<string, string>,
+        data: string
+    ): Promise<{ body: string; contentType?: string; status: number }> {
+        const response = await page.request.post(
+            `http://localhost:3001${url}`,
+            { data, headers, maxRedirects: 0 }
+        );
+        return {
+            // Each rendered page has a new, salted token, so ignore its value
+            body: (await response.text()).replace(
+                /<meta name="csrf-token" content="[^"]*">/,
+                '<meta name="csrf-token" content="">'
+            ),
+            contentType: response.headers()['content-type'],
+            status: response.status(),
+        };
+    }
+
+    test.beforeEach(async ({ page }) => {
+        await signIn(page);
+    });
+
+    for (const [type, headers, data] of [
+        [
+            'JSON',
+            {
+                accept: 'application/json',
+                'content-type': 'application/json',
+            },
+            '{"field":"value"}',
+        ],
+        [
+            'HTML form',
+            {
+                accept: 'text/html',
+                'content-type': 'application/x-www-form-urlencoded',
+            },
+            'field=value',
+        ],
+    ] as const) {
+        test(`get the same ${type} response whether or not the URL exists`, async ({
+            page,
+        }) => {
+            const expected = await postWithoutToken(
+                page,
+                existingUrls[0],
+                headers,
+                data
+            );
+            expect(expected.status).toBe(403);
+
+            for (const url of [...existingUrls, ...missingUrls]) {
+                expect(
+                    await postWithoutToken(page, url, headers, data)
+                ).toEqual(expected);
+            }
+        });
+    }
 });
 
 test.describe('live prototype form submissions', () => {
@@ -130,7 +206,9 @@ test.describe('live prototype form submissions', () => {
 
         expect(response.status()).toBe(403);
         await expect(
-            page.getByRole('heading', { name: 'Your session has expired' })
+            page.getByRole('heading', {
+                name: 'Sorry, we could not complete your request',
+            })
         ).toBeVisible();
     });
 });
