@@ -25,7 +25,7 @@ If you want to contact the maintainers directly, please [complete this form](htt
 
 ## Technology stack
 
-The project uses Express.js v5 with Node.js v22. It's written in TypeScript. Unit tests and LLM evaluations use the Jest testing framework, whilst end-to-end tests use Playwright.
+The project uses Express.js v5 with Node.js v24. It's written in TypeScript. Unit tests and LLM evaluations use the Jest testing framework, whilst end-to-end tests use Playwright.
 
 It connects to an OpenAI LLM; we have been using GPT-4.1-mini running in Azure. Alternatively, you can use a [local LLM](https://hub.docker.com/search?type=model) when running the application with Docker Compose. Note that testing so far has shown that local LLMs struggle to generate a valid JSON representation of the form structure.
 
@@ -57,7 +57,7 @@ You can access the MongoDB database through [MongoDB Compass](https://www.mongod
 #### Setup the application
 
 1. Install [Node version manager (nvm)](https://github.com/nvm-sh/nvm).
-2. Install Node.js v22 with `nvm install 22.22` and switch to it with `nvm use 22.22`.
+2. Install Node.js v24 with `nvm install 24.24` and switch to it with `nvm use 24.24`.
 3. Check Node JS is ready with the right version using `node --version`.
 4. Copy the example environment file with `cp .env.example .env` and fill out your environment variables; [see below](#environment-variables) for details. Use `mongodb://admin:password123@127.0.0.1:27017/gpbp?directConnection=true&authSource=admin` for the `MONGODB_URI` variable.
 5. Run `npm install --ignore-scripts` to install the dependencies safely.
