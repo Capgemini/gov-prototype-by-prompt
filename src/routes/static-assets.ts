@@ -1,9 +1,14 @@
 import express, { NextFunction, Request, Response } from 'express';
 import path from 'node:path';
 
+import { getAppStyles } from '../app-styles';
 import { getContentType, getHmrcAssetsVersion } from '../utils';
 
 export function setupStaticAssets(app: express.Express, dirname: string) {
+    // Compile the app's own GOV.UK CSS now, so a broken stylesheet stops the server
+    // starting instead of serving every page with no CSS
+    const appStyles = getAppStyles(dirname);
+
     // Serve the Ace code editor
     app.use(
         '/assets/ace-editor-src-min',
@@ -17,6 +22,13 @@ export function setupStaticAssets(app: express.Express, dirname: string) {
         '/assets/mermaid',
         express.static(path.join(dirname, 'node_modules/mermaid/dist'))
     );
+
+    // Serve the app's own GOV.UK CSS, built from Sass with the Capgemini palette
+    // The browser keeps a copy but revalidates it with the ETag Express adds, so
+    // changed styles are picked up straight away and unchanged ones cost a 304
+    app.get('/assets/css/govuk-app.css', (req: Request, res: Response) => {
+        res.type('text/css').set('Cache-Control', 'no-cache').send(appStyles);
+    });
 
     // Serve GOV.UK CSS and JS assets
     const govukAssets = [

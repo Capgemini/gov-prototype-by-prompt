@@ -1,0 +1,58 @@
+// GOV.UK Frontend compiled with the Capgemini 2026 Visual Identity Playbook
+// palette (Light theme). Used by the app only (views/template.njk), never by live
+// prototypes or the ZIP download, which keep using the stock govuk-frontend CSS.
+//
+// Colours are set through GOV.UK Frontend's functional colour map, so they flow
+// into the :root custom properties AND every component that reads them.
+// Playbook names: Midnight Blue = G8, Capgemini Blue = B10, Light Blue = B6,
+// G0 to G9 = greyscale, B11 to B14 = blue ramp.
+
+@use 'govuk-frontend/dist/govuk' with (
+    $govuk-assets-path: '/assets/',
+    $govuk-functional-colours: (
+        // Brand: Capgemini Blue
+        brand: #0058ab,
+        // Text stays GOV.UK black (not Midnight Blue)
+        text: #0b0c0c,
+        // G6
+        secondary-text: #4b5972,
+        // G0
+        inverse-text: #ffffff,
+        // Links: Capgemini Blue
+        link: #0058ab,
+        // B12 (blue ramp, a deliberate exception)
+        link-visited: #042e76,
+        // Midnight Blue (G8)
+        link-hover: #121a38,
+        // G9
+        link-active: #090b1b,
+        // G0. White, so pages shorter than the screen have no grey gap below
+        // them now the footer is removed
+        template-background: #ffffff,
+        // G0
+        body-background: #ffffff,
+        // G1
+        surface-background: #f3f4f7,
+        // Surface text stays GOV.UK black
+        surface-text: #0b0c0c,
+        // G4
+        surface-border: #adb8c2,
+        // G3
+        border: #cad1d8,
+        // Midnight Blue (G8)
+        input-border: #121a38,
+        // G2
+        hover: #e4e8ec,
+        // Semantic negative, light mode
+        error: #c00003,
+        // Semantic positive, light mode
+        success: #086628,
+        // Light Blue
+        focus: #1db8f2,
+        // Focus text stays GOV.UK black
+        focus-text: #0b0c0c,
+    )
+);
+
+// Overrides for colours GOV.UK Frontend hard-codes (see the file for why).
+@use 'palette-overrides';

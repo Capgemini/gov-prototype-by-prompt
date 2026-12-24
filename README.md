@@ -170,6 +170,7 @@ At the time of writing, if your site or service is not part of GOV.UK then it mu
 - use the crown or GOV.UK logotype in the header
 - use the GDS Transport typeface
 - suggest that it’s an official UK government website if it's not
+- use the [GOV.UK brand colours](https://brand.design-system.service.gov.uk/colour/govuk-blue/)
 
 No assessment has been made of this application's compliance with UK GDPR or other data protection or privacy laws. No guarantees are made regarding the security of the application.
 

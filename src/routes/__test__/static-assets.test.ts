@@ -1,5 +1,6 @@
 import express from 'express';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
 
@@ -70,6 +71,46 @@ describe('setupStaticAssets', () => {
         const res = await request(app).get(`/assets/${file}`);
         expect(res.statusCode).toBe(200);
         expect(Number(res.header['content-length'])).toBeGreaterThan(0);
+    });
+
+    it('serves the app GOV.UK CSS compiled with the Capgemini palette', async () => {
+        const app = express();
+        setupStaticAssets(app, dirname);
+
+        const res = await request(app).get('/assets/css/govuk-app.css');
+        expect(res.statusCode).toBe(200);
+        expect(res.header['content-type']).toContain('text/css');
+        // Functional colours come from styles/govuk-app.scss
+        expect(res.text).toContain('--govuk-brand-colour: #0058ab');
+        // Hard-coded GOV.UK colours are re-pointed by styles/_palette-overrides.scss
+        expect(res.text).toContain(
+            'background-color:var(--govuk-success-colour)'
+        );
+    });
+
+    it('lets the browser revalidate the app GOV.UK CSS instead of re-downloading it', async () => {
+        const app = express();
+        setupStaticAssets(app, dirname);
+
+        const first = await request(app).get('/assets/css/govuk-app.css');
+        expect(first.header['cache-control']).toBe('no-cache');
+        expect(first.header.etag).toBeDefined();
+
+        const second = await request(app)
+            .get('/assets/css/govuk-app.css')
+            .set('If-None-Match', first.header.etag);
+        expect(second.statusCode).toBe(304);
+    });
+
+    it('fails at set-up, not per request, when the app styles cannot be compiled', () => {
+        const emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'no-styles-'));
+        try {
+            expect(() => {
+                setupStaticAssets(express(), emptyDir);
+            }).toThrow('Could not compile the app styles');
+        } finally {
+            fs.rmSync(emptyDir, { force: true, recursive: true });
+        }
     });
 
     it.each([

@@ -92,7 +92,8 @@
         "mongoose": "~9.13.4",
         "nunjucks": "~3.2.4",
         "openai": "~7.80.0",
-        "sanitize-html": "^2.19.0",
+        "sanitize-html": "~2.19.0",
+        "sass": "~2.3.0",
         "ts-migrate-mongoose": "~5.4.0",
         "tsx": "~4.23.16",
         "zod": "~4.6.7"
@@ -110,7 +111,7 @@
         "@types/jest": "~30.0.0",
         "@types/node": "^24.19.5",
         "@types/nunjucks": "~3.2.7",
-        "@types/sanitize-html": "^2.16.2",
+        "@types/sanitize-html": "~2.16.2",
         "@types/supertest": "~7.2.1",
         "@typescript/native": "npm:typescript@~7.1.2",
         "cspell": "~10.7.0",

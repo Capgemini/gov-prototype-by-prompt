@@ -1,0 +1,272 @@
+// Overrides for the colours GOV.UK Frontend hard-codes.
+//
+// The functional colours in govuk-app.scss reach every rule that reads a
+// --govuk-*-colour variable. These rules cover the rest: shades GOV.UK derives
+// from its private colour palette (button hover and shadow, tags, accordion,
+// tabs, file upload, pagination, header and more). That palette ($govuk-palette)
+// is private and not configurable with Sass, so each rule is re-pointed at the
+// variables here, and darker or lighter shades are derived with color-mix().
+//
+// Each rule repeats the original selector, so it has the same specificity and
+// keeps the original rule order. Re-check this file after upgrading
+// govuk-frontend, then update the version below. A unit test fails if the
+// installed major or minor version differs from it (patch versions are ignored).
+//
+// govuk-frontend-version: 6.6.0
+//
+// Not covered, because they have no matching variable: the colour-coded tags
+// (purple, orange, yellow, teal, turquoise, magenta, pink) and the GOV.UK logo dot.
+
+.govuk-frontend-supported .govuk-accordion__show-all:hover {
+    color: var(--govuk-text-colour);
+    background: var(--govuk-surface-background-colour);
+    box-shadow:
+        0 -2px var(--govuk-surface-background-colour),
+        0 4px var(--govuk-surface-background-colour);
+}
+.govuk-frontend-supported
+    .govuk-accordion__show-all:hover
+    .govuk-accordion__section-toggle-text {
+    color: var(--govuk-text-colour);
+}
+.govuk-frontend-supported
+    .govuk-accordion__show-all:hover
+    .govuk-accordion-nav__chevron {
+    color: var(--govuk-text-colour);
+    background: var(--govuk-text-colour);
+}
+.govuk-frontend-supported
+    .govuk-accordion__show-all:hover
+    .govuk-accordion-nav__chevron:after {
+    color: var(--govuk-surface-background-colour);
+}
+.govuk-frontend-supported
+    .govuk-accordion__show-all:focus
+    .govuk-accordion-nav__chevron {
+    background: var(--govuk-text-colour);
+}
+.govuk-frontend-supported .govuk-accordion__section-button:hover {
+    color: var(--govuk-text-colour);
+    background: var(--govuk-surface-background-colour);
+}
+.govuk-frontend-supported
+    .govuk-accordion__section-button:hover
+    .govuk-accordion__section-toggle-text {
+    color: var(--govuk-text-colour);
+}
+.govuk-frontend-supported
+    .govuk-accordion__section-button:hover
+    .govuk-accordion-nav__chevron {
+    color: var(--govuk-text-colour);
+    background: var(--govuk-text-colour);
+}
+.govuk-frontend-supported
+    .govuk-accordion__section-button:hover
+    .govuk-accordion-nav__chevron:after {
+    color: var(--govuk-surface-background-colour);
+}
+.govuk-frontend-supported
+    .govuk-accordion__section-button:focus
+    .govuk-accordion-nav__chevron {
+    color: var(--govuk-text-colour);
+    background: var(--govuk-text-colour);
+}
+.govuk-button {
+    color: var(--govuk-inverse-text-colour);
+    background-color: var(--govuk-success-colour);
+    box-shadow: 0 2px 0
+        color-mix(in srgb, var(--govuk-success-colour) 50%, black);
+}
+.govuk-button:active,
+.govuk-button:hover,
+.govuk-button:link,
+.govuk-button:visited {
+    color: var(--govuk-inverse-text-colour);
+}
+.govuk-button:hover {
+    background-color: color-mix(
+        in srgb,
+        var(--govuk-success-colour) 75%,
+        black
+    );
+}
+.govuk-button[disabled]:hover {
+    background-color: var(--govuk-success-colour);
+}
+.govuk-button[disabled]:active {
+    box-shadow: 0 2px 0
+        color-mix(in srgb, var(--govuk-success-colour) 50%, black);
+}
+.govuk-button--secondary {
+    background-color: var(--govuk-surface-background-colour);
+    box-shadow: 0 2px 0
+        color-mix(
+            in srgb,
+            var(--govuk-border-colour) 50%,
+            var(--govuk-secondary-text-colour)
+        );
+}
+.govuk-button--secondary,
+.govuk-button--secondary:active,
+.govuk-button--secondary:hover,
+.govuk-button--secondary:link,
+.govuk-button--secondary:visited {
+    color: var(--govuk-text-colour);
+}
+.govuk-button--secondary:hover {
+    background-color: var(--govuk-hover-colour);
+}
+.govuk-button--secondary:hover[disabled] {
+    background-color: var(--govuk-surface-background-colour);
+}
+.govuk-button--warning {
+    background-color: var(--govuk-error-colour);
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--govuk-error-colour) 60%, black);
+}
+.govuk-button--warning,
+.govuk-button--warning:active,
+.govuk-button--warning:hover,
+.govuk-button--warning:link,
+.govuk-button--warning:visited {
+    color: var(--govuk-inverse-text-colour);
+}
+.govuk-button--warning:hover {
+    background-color: color-mix(in srgb, var(--govuk-error-colour) 75%, black);
+}
+.govuk-button--warning:hover[disabled] {
+    background-color: var(--govuk-error-colour);
+}
+.govuk-button--inverse {
+    background-color: var(--govuk-body-background-colour);
+    box-shadow: 0 2px 0 var(--govuk-link-hover-colour);
+}
+.govuk-button--inverse:hover {
+    background-color: var(--govuk-surface-background-colour);
+}
+.govuk-button--inverse:hover[disabled] {
+    background-color: var(--govuk-body-background-colour);
+}
+.govuk-input__prefix,
+.govuk-input__suffix {
+    background-color: var(--govuk-surface-background-colour);
+}
+.govuk-error-summary__list a:hover {
+    color: color-mix(in srgb, var(--govuk-error-colour) 60%, black);
+}
+.govuk-file-upload-button__status {
+    color: var(--govuk-inverse-text-colour);
+    background-color: var(--govuk-brand-colour);
+}
+.govuk-file-upload-button {
+    border: 2px solid var(--govuk-border-colour);
+    background-color: var(--govuk-body-background-colour);
+}
+.govuk-file-upload-button .govuk-file-upload-button__pseudo-button {
+    background-color: var(--govuk-surface-background-colour);
+}
+.govuk-file-upload-button:hover {
+    border-color: color-mix(
+        in srgb,
+        var(--govuk-border-colour) 50%,
+        var(--govuk-secondary-text-colour)
+    );
+}
+.govuk-file-upload-button:hover .govuk-file-upload-button__pseudo-button {
+    background-color: var(--govuk-hover-colour);
+}
+.govuk-file-upload-button:hover .govuk-file-upload-button__status {
+    background-color: var(--govuk-brand-colour);
+}
+.govuk-file-upload-button:active,
+.govuk-file-upload-button:focus {
+    border: 2px solid var(--govuk-text-colour);
+    background-color: var(--govuk-surface-background-colour);
+}
+.govuk-file-upload-button:active .govuk-file-upload-button__pseudo-button,
+.govuk-file-upload-button:focus .govuk-file-upload-button__pseudo-button {
+    box-shadow: 0 2px 0 var(--govuk-text-colour);
+}
+.govuk-file-upload-button:active:hover .govuk-file-upload-button__pseudo-button,
+.govuk-file-upload-button:focus:hover .govuk-file-upload-button__pseudo-button {
+    background-color: var(--govuk-hover-colour);
+}
+.govuk-file-upload-button--empty {
+    background-color: var(--govuk-body-background-colour);
+}
+.govuk-file-upload-button--empty .govuk-file-upload-button__pseudo-button {
+    background-color: var(--govuk-surface-background-colour);
+}
+.govuk-file-upload-button--empty .govuk-file-upload-button__status {
+    color: var(--govuk-text-colour);
+    background-color: color-mix(in srgb, var(--govuk-brand-colour) 20%, white);
+}
+.govuk-file-upload-button--empty:active,
+.govuk-file-upload-button--empty:focus,
+.govuk-file-upload-button--empty:hover {
+    background-color: var(--govuk-surface-background-colour);
+}
+.govuk-file-upload-button--empty:active .govuk-file-upload-button__status,
+.govuk-file-upload-button--empty:focus .govuk-file-upload-button__status,
+.govuk-file-upload-button--empty:hover .govuk-file-upload-button__status {
+    background-color: color-mix(in srgb, var(--govuk-brand-colour) 20%, white);
+}
+.govuk-file-upload-button--dragging {
+    border-color: var(--govuk-text-colour);
+}
+.govuk-file-upload-button--dragging.govuk-file-upload-button--empty {
+    background-color: var(--govuk-surface-background-colour);
+}
+.govuk-file-upload-button:disabled {
+    background-color: var(--govuk-body-background-colour);
+}
+.govuk-file-upload-button:disabled .govuk-file-upload-button__pseudo-button {
+    background-color: var(--govuk-surface-background-colour);
+}
+.govuk-file-upload-button:disabled .govuk-file-upload-button__status {
+    background-color: color-mix(in srgb, var(--govuk-brand-colour) 20%, white);
+}
+.govuk-generic-header {
+    background: var(--govuk-surface-text-colour);
+}
+.govuk-notification-banner--success .govuk-notification-banner__link:hover {
+    color: color-mix(in srgb, var(--govuk-success-colour) 50%, black);
+}
+.govuk-pagination__item:hover,
+.govuk-pagination__next:hover,
+.govuk-pagination__prev:hover {
+    background-color: var(--govuk-surface-background-colour);
+}
+.govuk-tag {
+    color: var(--govuk-link-hover-colour);
+    background-color: color-mix(in srgb, var(--govuk-brand-colour) 20%, white);
+}
+.govuk-tag--green {
+    color: color-mix(in srgb, var(--govuk-success-colour) 50%, black);
+    background-color: color-mix(
+        in srgb,
+        var(--govuk-success-colour) 20%,
+        white
+    );
+}
+.govuk-tag--red {
+    color: color-mix(in srgb, var(--govuk-error-colour) 60%, black);
+    background-color: color-mix(in srgb, var(--govuk-error-colour) 15%, white);
+}
+.govuk-tag--grey {
+    color: var(--govuk-text-colour);
+    background-color: var(--govuk-border-colour);
+}
+.govuk-select {
+    background-color: var(--govuk-body-background-colour);
+}
+.govuk-summary-card__title-wrapper {
+    background-color: var(--govuk-surface-background-colour);
+}
+@media (min-width: 40.0625em) {
+    .govuk-frontend-supported .govuk-tabs__list-item {
+        background-color: var(--govuk-surface-background-colour);
+    }
+}
+.govuk-task-list__item--with-link:hover {
+    background: var(--govuk-surface-background-colour);
+}
