@@ -50,7 +50,7 @@
 
 {% block govukHeader %}
   {{ govukGenericHeader({
-    url: "" if insideIframe else "/",
+    url: "#" if insideIframe else "/",
     logoText: "Gov Prototype by Prompt"
   }) }}
 {% endblock %}
