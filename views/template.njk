@@ -20,6 +20,7 @@
 {% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
 {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 {% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/generic-header/macro.njk" import govukGenericHeader %}
 
 {% block headIcons %}{% endblock %}
 
@@ -48,7 +49,10 @@
 {% endblock %}
 
 {% block govukHeader %}
-  <div class="govuk-header" style="height: 20px"></div>
+  {{ govukGenericHeader({
+    url: "" if insideIframe else "/",
+    logoText: "Gov Prototype by Prompt"
+  }) }}
 {% endblock %}
 {% block govukServiceNavigation %}
   {% set navigation = [] %}
@@ -80,12 +84,10 @@
         active: "/help/" in req.originalUrl
       }
     ]) %}
+    {{ govukServiceNavigation({
+      navigation: navigation
+    }) }}
   {% endif %}
-  {{ govukServiceNavigation({
-    serviceName: "Gov Prototype by Prompt",
-    serviceUrl: "" if insideIframe else "/",
-    navigation: navigation
-  }) }}
 {% endblock %}
 
 {% block bodyEnd %}
@@ -96,6 +98,4 @@
   </script>
 {% endblock %}
 
-{% block govukFooter %}
-  <div class="govuk-footer"></div>
-{% endblock %}
+{% block govukFooter %}{% endblock %}
