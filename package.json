@@ -85,7 +85,7 @@
         "html-format": "~1.1.7",
         "jsonschema": "~1.5.0",
         "marked": "~18.4.1",
-        "mermaid": "~12.4.1",
+        "mermaid": "~13.0.0",
         "moment": "~2.31.0",
         "mongoose": "~9.13.4",
         "nunjucks": "~3.2.4",
