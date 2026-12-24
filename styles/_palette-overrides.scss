@@ -9,7 +9,8 @@
 //
 // Each rule repeats the original selector, so it has the same specificity and
 // keeps the original rule order. Re-check this file after upgrading
-// govuk-frontend, then update the version below. A unit test fails until you do.
+// govuk-frontend, then update the version below. A unit test fails if the
+// installed major or minor version differs from it (patch versions are ignored).
 //
 // govuk-frontend-version: 6.6.0
 //

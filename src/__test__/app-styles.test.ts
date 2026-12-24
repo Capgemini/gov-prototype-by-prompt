@@ -12,9 +12,13 @@ describe('app styles', () => {
         expect(css).toContain('background-color:var(--govuk-success-colour)');
     });
 
-    it('was written against the installed govuk-frontend version', () => {
+    it('was written against the installed govuk-frontend major and minor version', () => {
         // styles/_palette-overrides.scss repeats govuk-frontend selectors and colours
-        // verbatim, so it must be re-checked whenever govuk-frontend changes
+        // verbatim, so it must be re-checked whenever govuk-frontend changes. Patch
+        // releases are ignored: they are unlikely to change colours or selectors.
+        const majorMinor = (version: string | undefined) =>
+            version?.split('.').slice(0, 2).join('.');
+
         const overrides = fs.readFileSync(
             path.join(dirname, 'styles/_palette-overrides.scss'),
             'utf8'
@@ -34,6 +38,7 @@ describe('app styles', () => {
             ) as { version: string }
         ).version;
 
-        expect(writtenFor).toBe(installed);
+        expect(majorMinor(writtenFor)).toBeDefined();
+        expect(majorMinor(writtenFor)).toBe(majorMinor(installed));
     });
 });
