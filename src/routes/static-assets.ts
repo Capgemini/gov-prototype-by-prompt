@@ -5,6 +5,10 @@ import { getAppStyles } from '../app-styles';
 import { getContentType, getHmrcAssetsVersion } from '../utils';
 
 export function setupStaticAssets(app: express.Express, dirname: string) {
+    // Compile the app's own GOV.UK CSS now, so a broken stylesheet stops the server
+    // starting instead of serving every page with no CSS
+    const appStyles = getAppStyles(dirname);
+
     // Serve the Ace code editor
     app.use(
         '/assets/ace-editor-src-min',
@@ -21,7 +25,7 @@ export function setupStaticAssets(app: express.Express, dirname: string) {
 
     // Serve the app's own GOV.UK CSS, built from Sass with the Capgemini palette
     app.get('/assets/css/govuk-app.css', (req: Request, res: Response) => {
-        res.type('text/css').send(getAppStyles(dirname));
+        res.type('text/css').send(appStyles);
     });
 
     // Serve GOV.UK CSS and JS assets

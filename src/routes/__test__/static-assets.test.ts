@@ -1,5 +1,6 @@
 import express from 'express';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
 
@@ -85,6 +86,17 @@ describe('setupStaticAssets', () => {
         expect(res.text).toContain(
             'background-color:var(--govuk-success-colour)'
         );
+    });
+
+    it('fails at set-up, not per request, when the app styles cannot be compiled', () => {
+        const emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'no-styles-'));
+        try {
+            expect(() => {
+                setupStaticAssets(express(), emptyDir);
+            }).toThrow('Could not compile the app styles');
+        } finally {
+            fs.rmSync(emptyDir, { force: true, recursive: true });
+        }
     });
 
     it.each([
