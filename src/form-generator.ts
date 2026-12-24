@@ -861,7 +861,7 @@ function generateField({
                 hint: {
                     text: 'For example, 31 3 2016', // hardcoded hint text
                 },
-                id: `question-${questionNumberString}`,
+                id: `question-${questionNumberString}-issueDate`,
                 items: [
                     {
                         classes:
@@ -909,7 +909,7 @@ function generateField({
                 hint: {
                     text: 'For example, 31 3 2016', // hardcoded hint text
                 },
-                id: `question-${questionNumberString}`,
+                id: `question-${questionNumberString}-expiryDate`,
                 items: [
                     {
                         classes:
