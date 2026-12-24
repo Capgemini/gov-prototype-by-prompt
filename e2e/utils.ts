@@ -8,12 +8,12 @@ import { user1 } from '../config/mockTestData';
  * @returns {Promise<string>} The URL of the new prototype's page.
  */
 export async function createPrototype(page: Page): Promise<string> {
-    await page.goto('http://localhost:3001/create');
+    await page.goto('/create');
     await page
         .getByRole('textbox', { name: 'Describe the form or service' })
         .fill('prompt text');
     await page.getByRole('button', { name: 'Create prototype' }).click();
-    await page.waitForURL('http://localhost:3001/prototype/*');
+    await page.waitForURL('/prototype/*');
     return page.url();
 }
 
@@ -43,16 +43,13 @@ export async function signIn(
     page: Page,
     user: { email: string } = user1
 ): Promise<void> {
-    await page.goto('http://localhost:3001/user/sign-in');
-    const response = await page.request.post(
-        'http://localhost:3001/user/sign-in',
-        {
-            data: {
-                email: user.email,
-                password: 'password123',
-            },
-            headers: { 'X-CSRF-Token': await getCsrfToken(page) },
-        }
-    );
+    await page.goto('/user/sign-in');
+    const response = await page.request.post('/user/sign-in', {
+        data: {
+            email: user.email,
+            password: 'password123',
+        },
+        headers: { 'X-CSRF-Token': await getCsrfToken(page) },
+    });
     expect(response.status()).toBe(204);
 }

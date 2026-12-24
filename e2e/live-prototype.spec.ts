@@ -8,8 +8,8 @@ import {
 } from '../config/playwright/playwright-db';
 import { signIn } from './utils';
 
-const prototypeUrl = `http://localhost:3001/prototype/${prototypeData1.id}`;
-const branchingPrototypeUrl = `http://localhost:3001/prototype/${prototypeData3.id}`;
+const prototypeUrl = `/prototype/${prototypeData1.id}`;
+const branchingPrototypeUrl = `/prototype/${prototypeData3.id}`;
 const [nameQuestion, jobQuestion] = prototypeData1.json.questions.map(
     ({ question_text }) => question_text
 );
@@ -97,7 +97,7 @@ test('error shown when a required question is not answered', async ({
     await expect(
         page.getByText('Error: Answer this question to continue')
     ).toBeVisible();
-    expect(page.url()).toBe(`${prototypeUrl}/question-1`);
+    await expect(page).toHaveURL(`${prototypeUrl}/question-1`);
 });
 
 test('back link returns to the previous question with the answer kept', async ({

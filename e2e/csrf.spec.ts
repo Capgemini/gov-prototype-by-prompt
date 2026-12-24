@@ -54,7 +54,7 @@ test.afterAll(async () => {
 
 test.describe('fetch requests', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto('http://localhost:3001/user/sign-in');
+        await page.goto('/user/sign-in');
     });
 
     test('are accepted with a valid CSRF token', async ({ page }) => {
@@ -97,10 +97,11 @@ test.describe('requests without a CSRF token', () => {
         headers: Record<string, string>,
         data: string
     ): Promise<{ body: string; contentType?: string; status: number }> {
-        const response = await page.request.post(
-            `http://localhost:3001${url}`,
-            { data, headers, maxRedirects: 0 }
-        );
+        const response = await page.request.post(url, {
+            data,
+            headers,
+            maxRedirects: 0,
+        });
         return {
             // Each rendered page has a new, salted token, so ignore its value
             body: (await response.text()).replace(
@@ -214,24 +215,23 @@ test.describe('log out', () => {
     });
 
     test('signs the user out when the button is clicked', async ({ page }) => {
-        await page.goto('http://localhost:3001/user/manage-account');
+        await page.goto('/user/manage-account');
         await page.getByRole('button', { name: 'Log out' }).click();
-        await page.waitForURL('http://localhost:3001/user/sign-in');
+        await page.waitForURL('/user/sign-in');
 
-        await page.goto('http://localhost:3001/create');
+        await page.goto('/create');
         await expect(
             page.getByRole('heading', { name: 'You are not signed in' })
         ).toBeVisible();
     });
 
     test('does not sign the user out with a GET request', async ({ page }) => {
-        const response = await page.request.get(
-            'http://localhost:3001/user/log-out',
-            { maxRedirects: 0 }
-        );
+        const response = await page.request.get('/user/log-out', {
+            maxRedirects: 0,
+        });
         expect(response.status()).toBe(404);
 
-        await page.goto('http://localhost:3001/create');
+        await page.goto('/create');
         await expect(
             page.getByRole('textbox', { name: 'Describe the form or service' })
         ).toBeVisible();
@@ -240,13 +240,12 @@ test.describe('log out', () => {
     test('does not sign the user out without a CSRF token', async ({
         page,
     }) => {
-        const response = await page.request.post(
-            'http://localhost:3001/user/log-out',
-            { maxRedirects: 0 }
-        );
+        const response = await page.request.post('/user/log-out', {
+            maxRedirects: 0,
+        });
         expect(response.status()).toBe(403);
 
-        await page.goto('http://localhost:3001/create');
+        await page.goto('/create');
         await expect(
             page.getByRole('textbox', { name: 'Describe the form or service' })
         ).toBeVisible();

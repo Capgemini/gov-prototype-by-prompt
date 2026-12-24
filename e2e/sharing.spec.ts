@@ -13,7 +13,7 @@ import {
 } from '../config/playwright/playwright-db';
 import { signIn } from './utils';
 
-const prototypeUrl = `http://localhost:3001/prototype/${prototypeData1.id}`;
+const prototypeUrl = `/prototype/${prototypeData1.id}`;
 
 test.beforeEach(async () => {
     await resetDatabase();
@@ -151,9 +151,7 @@ test.describe('access to live prototypes', () => {
     });
 
     test('visitor can open a public prototype', async ({ page }) => {
-        await page.goto(
-            `http://localhost:3001/prototype/${prototypeData3.id}/start`
-        );
+        await page.goto(`/prototype/${prototypeData3.id}/start`);
 
         await expect(
             page.getByRole('heading', { name: prototypeData3.json.title })
@@ -163,9 +161,7 @@ test.describe('access to live prototypes', () => {
     test('error shown when visitor enters the wrong password', async ({
         page,
     }) => {
-        await page.goto(
-            `http://localhost:3001/prototype/${prototypeData4.id}/start`
-        );
+        await page.goto(`/prototype/${prototypeData4.id}/start`);
         await page
             .getByRole('textbox', { name: 'Confirm password' })
             .fill('wrong-password');
@@ -179,9 +175,7 @@ test.describe('access to live prototypes', () => {
     test('visitor can open a password protected prototype with the password', async ({
         page,
     }) => {
-        await page.goto(
-            `http://localhost:3001/prototype/${prototypeData4.id}/start`
-        );
+        await page.goto(`/prototype/${prototypeData4.id}/start`);
         await page
             .getByRole('textbox', { name: 'Confirm password' })
             .fill(prototypeData4.livePrototypePublicPassword);

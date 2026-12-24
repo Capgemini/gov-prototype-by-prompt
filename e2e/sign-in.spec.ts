@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
     await resetDatabase();
     await storeUser1();
 
-    await page.goto('http://localhost:3001/user/sign-in');
+    await page.goto('/user/sign-in');
 });
 
 test.afterAll(async () => {
@@ -160,7 +160,7 @@ test('sign-in successfully when user enters valid email and password', async ({
     await expect(
         page.getByRole('button', { name: 'Processing...' })
     ).toBeVisible();
-    await page.waitForURL('http://localhost:3001');
+    await page.waitForURL('/');
     await expect(
         page.getByRole('heading', { name: 'Gov Prototype by Prompt' })
     ).toBeVisible();
@@ -188,7 +188,7 @@ test('link to create an account goes to the register page', async ({
 }) => {
     await page.getByRole('link', { name: 'create an account' }).click();
 
-    await page.waitForURL('http://localhost:3001/user/register');
+    await page.waitForURL('/user/register');
     await expect(
         page.getByRole('heading', { name: 'Create an account' })
     ).toBeVisible();
@@ -197,9 +197,9 @@ test('link to create an account goes to the register page', async ({
 test('redirected to the home page if already signed in', async ({ page }) => {
     await signIn(page);
 
-    await page.goto('http://localhost:3001/user/sign-in');
+    await page.goto('/user/sign-in');
 
-    await page.waitForURL('http://localhost:3001');
+    await page.waitForURL('/');
     await expect(
         page.getByRole('heading', { name: 'Gov Prototype by Prompt' })
     ).toBeVisible();

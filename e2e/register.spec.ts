@@ -48,7 +48,7 @@ test.beforeEach(async ({ page }) => {
     await resetDatabase();
     await storeUser1();
 
-    await page.goto('http://localhost:3001/user/register');
+    await page.goto('/user/register');
 });
 
 test.afterAll(async () => {
@@ -171,7 +171,7 @@ test('account created as an admin when there are no other admins', async ({
     await expect(page.getByText('Account created successfully')).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('');
 
-    await page.goto('http://localhost:3001/user/sign-in');
+    await page.goto('/user/sign-in');
     await page
         .getByRole('textbox', { name: 'Email address' })
         .fill(newUser.email);
@@ -180,7 +180,7 @@ test('account created as an admin when there are no other admins', async ({
         .fill(newUser.password);
     await page.getByRole('button', { name: 'Sign in' }).click();
 
-    await page.waitForURL('http://localhost:3001');
+    await page.waitForURL('/');
     await expect(
         page.getByRole('link', { name: 'Manage users' })
     ).toBeVisible();

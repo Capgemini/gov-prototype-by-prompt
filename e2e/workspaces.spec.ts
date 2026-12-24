@@ -13,14 +13,14 @@ import {
 } from '../config/playwright/playwright-db';
 import { signIn } from './utils';
 
-const workspaceUrl = `http://localhost:3001/user/workspace/${workspace4.id}`;
+const workspaceUrl = `/user/workspace/${workspace4.id}`;
 
 // Wait for the page to save the workspace, which happens after the users
 // table has already been updated
 function waitForWorkspaceSave(page: Page): Promise<Response> {
     return page.waitForResponse(
         (response) =>
-            response.url() === workspaceUrl &&
+            new URL(response.url()).pathname === workspaceUrl &&
             response.request().method() === 'POST'
     );
 }
@@ -36,7 +36,7 @@ test.afterAll(async () => {
 });
 
 test('lists the workspaces the user is in', async ({ page }) => {
-    await page.goto('http://localhost:3001/user/workspace');
+    await page.goto('/user/workspace');
 
     await expect(
         page.getByRole('heading', { name: 'Your workspaces' })
@@ -55,10 +55,10 @@ test('lists the workspaces the user is in', async ({ page }) => {
 });
 
 test('can create a workspace', async ({ page }) => {
-    await page.goto('http://localhost:3001/user/workspace');
+    await page.goto('/user/workspace');
     await page.getByRole('button', { name: 'Create a workspace' }).click();
 
-    await page.waitForURL('http://localhost:3001/user/workspace/create');
+    await page.waitForURL('/user/workspace/create');
     await page
         .getByRole('textbox', { name: 'Workspace name' })
         .fill('New Workspace');
@@ -77,7 +77,7 @@ test('can create a workspace', async ({ page }) => {
 test('error shown when creating a workspace without a name', async ({
     page,
 }) => {
-    await page.goto('http://localhost:3001/user/workspace/create');
+    await page.goto('/user/workspace/create');
     await page.getByRole('button', { name: 'Create workspace' }).click();
 
     await expect(
@@ -146,9 +146,7 @@ test('error shown when adding a user who does not exist', async ({ page }) => {
 });
 
 test('cannot open a workspace the user is not in', async ({ page }) => {
-    await page.goto(
-        `http://localhost:3001/user/workspace/${user2PersonalWorkspace.id}`
-    );
+    await page.goto(`/user/workspace/${user2PersonalWorkspace.id}`);
 
     await expect(
         page.getByRole('heading', { name: 'Workspace not found' })

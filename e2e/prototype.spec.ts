@@ -8,7 +8,7 @@ import {
 } from '../config/playwright/playwright-db';
 import { signIn } from './utils';
 
-const prototypeUrl = `http://localhost:3001/prototype/${prototypeData1.id}`;
+const prototypeUrl = `/prototype/${prototypeData1.id}`;
 
 test.beforeEach(async ({ page }) => {
     await resetDatabase();
@@ -59,7 +59,7 @@ test('structure tab lists the questions', async ({ page }) => {
 });
 
 test('history tab links to the previous version', async ({ page }) => {
-    await page.goto(`http://localhost:3001/prototype/${prototypeData2.id}`);
+    await page.goto(`/prototype/${prototypeData2.id}`);
     await page.getByRole('tab', { name: 'History' }).click();
 
     const historyPanel = page.getByRole('tabpanel', { name: 'History' });
@@ -95,7 +95,7 @@ test('error shown when user updates the prototype without a prompt', async ({
     await expect(
         page.getByText('Error: Enter a prompt to update the prototype')
     ).toBeVisible();
-    expect(page.url()).toBe(prototypeUrl);
+    await expect(page).toHaveURL(prototypeUrl);
 });
 
 test('can update the prototype and is redirected to the new version', async ({

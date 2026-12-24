@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
     await resetDatabase();
     await storeUser1();
     await signIn(page);
-    await page.goto('http://localhost:3001/user/manage-account');
+    await page.goto('/user/manage-account');
 });
 
 test.afterAll(async () => {
@@ -91,11 +91,11 @@ test('can change the password and sign in with it', async ({ page }) => {
 
     // Sign in again with the new password
     await page.context().clearCookies();
-    await page.goto('http://localhost:3001/user/sign-in');
+    await page.goto('/user/sign-in');
     await page
         .getByRole('textbox', { name: 'Email address' })
         .fill(user1.email);
     await page.getByRole('textbox', { name: 'Password' }).fill(newPassword);
     await page.getByRole('button', { name: 'Sign in' }).click();
-    await page.waitForURL('http://localhost:3001');
+    await page.waitForURL('/');
 });

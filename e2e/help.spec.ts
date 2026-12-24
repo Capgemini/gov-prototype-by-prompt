@@ -21,9 +21,9 @@ test.afterAll(async () => {
 });
 
 test('help link redirects to the first help page', async ({ page }) => {
-    await page.goto('http://localhost:3001/help');
+    await page.goto('/help');
 
-    await page.waitForURL(`http://localhost:3001/help/${pages[0].filename}`);
+    await page.waitForURL(`/help/${pages[0].filename}`);
     await expect(
         page.getByRole('heading', { name: 'User guide' })
     ).toBeVisible();
@@ -31,7 +31,7 @@ test('help link redirects to the first help page', async ({ page }) => {
 
 for (const { filename, title } of pages) {
     test(`${title} help page displays correctly`, async ({ page }) => {
-        await page.goto(`http://localhost:3001/help/${filename}`);
+        await page.goto(`/help/${filename}`);
 
         await expect(
             page.getByRole('heading', { level: 1, name: title })
@@ -52,11 +52,11 @@ for (const { filename, title } of pages) {
 test('next page links go through every help page in order', async ({
     page,
 }) => {
-    await page.goto(`http://localhost:3001/help/${pages[0].filename}`);
+    await page.goto(`/help/${pages[0].filename}`);
 
     for (const { filename, title } of pages.slice(1)) {
         await page.getByRole('link', { name: `Next page : ${title}` }).click();
-        await page.waitForURL(`http://localhost:3001/help/${filename}`);
+        await page.waitForURL(`/help/${filename}`);
         await expect(
             page.getByRole('heading', { level: 1, name: title })
         ).toBeVisible();
@@ -67,7 +67,7 @@ test('next page links go through every help page in order', async ({
 test('page not found shown for a help page that does not exist', async ({
     page,
 }) => {
-    await page.goto('http://localhost:3001/help/does-not-exist');
+    await page.goto('/help/does-not-exist');
 
     await expect(
         page.getByRole('heading', { name: 'Page not found' })

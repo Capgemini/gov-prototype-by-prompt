@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
     await resetDatabase();
     await storeUser1();
     await signIn(page);
-    await page.goto('http://localhost:3001/create');
+    await page.goto('/create');
 });
 
 test('create page displays correctly', async ({ page }) => {
@@ -45,7 +45,7 @@ test('can create a prototype and is redirected to the prototype page', async ({
         .fill('prompt text');
     await page.getByRole('button', { name: 'Create prototype' }).click();
 
-    await page.waitForURL('http://localhost:3001/prototype/*');
+    await page.waitForURL('/prototype/*');
 
     expect(await page.title()).toContain(prototypeData1.json.title);
 });
@@ -56,7 +56,7 @@ test('error shown when user enters no description', async ({ page }) => {
     await expect(
         page.getByText('Error: Enter a description for the form you want')
     ).toBeVisible();
-    expect(page.url()).toBe('http://localhost:3001/create');
+    await expect(page).toHaveURL('/create');
 });
 
 test('can create a prototype with the HMRC design system', async ({ page }) => {
@@ -66,13 +66,13 @@ test('can create a prototype with the HMRC design system', async ({ page }) => {
     await page.getByRole('radio', { name: 'HMRC' }).check();
     await page.getByRole('button', { name: 'Create prototype' }).click();
 
-    await page.waitForURL('http://localhost:3001/prototype/*');
+    await page.waitForURL('/prototype/*');
 
     await expect(page.getByLabel('Choose a design system')).toHaveValue('HMRC');
 });
 
 test('error shown when the prototype cannot be created', async ({ page }) => {
-    await page.route('http://localhost:3001/create', async (route) => {
+    await page.route('/create', async (route) => {
         await route.fulfill({
             json: { message: 'The prototype could not be created.' },
             status: 500,

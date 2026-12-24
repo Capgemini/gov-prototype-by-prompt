@@ -29,7 +29,7 @@ test.beforeEach(async ({ page }) => {
     await resetDatabase();
     await storeAllTestData();
     await signIn(page);
-    await page.goto('http://localhost:3001/history');
+    await page.goto('/history');
 });
 
 test.afterAll(async () => {
@@ -97,9 +97,7 @@ test('reset filters button shows every prototype again', async ({ page }) => {
 test('can open a prototype from the list', async ({ page }) => {
     await page.getByRole('link', { name: prototypeData1.json.title }).click();
 
-    await page.waitForURL(
-        `http://localhost:3001/prototype/${prototypeData1.id}`
-    );
+    await page.waitForURL(`/prototype/${prototypeData1.id}`);
     await expect(
         page.getByRole('heading', {
             name: `Your prototype: ${prototypeData1.json.title}`,
