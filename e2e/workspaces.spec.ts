@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, Page, Response, test } from '@playwright/test';
 
 import {
     user1,
@@ -14,6 +14,16 @@ import {
 import { signIn } from './utils';
 
 const workspaceUrl = `http://localhost:3001/user/workspace/${workspace4.id}`;
+
+// Wait for the page to save the workspace, which happens after the users
+// table has already been updated
+function waitForWorkspaceSave(page: Page): Promise<Response> {
+    return page.waitForResponse(
+        (response) =>
+            response.url() === workspaceUrl &&
+            response.request().method() === 'POST'
+    );
+}
 
 test.beforeEach(async ({ page }) => {
     await resetDatabase();
@@ -98,7 +108,9 @@ test('can add and remove a user', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'Remove' })).toBeDisabled();
 
     await page.getByLabel('Add a user to this workspace').fill(user2.email);
+    let saved = waitForWorkspaceSave(page);
     await page.keyboard.press('Enter');
+    await saved;
     const user2Row = page.getByRole('row', {
         name: `${user2.name} (${user2.email})`,
     });
@@ -110,7 +122,9 @@ test('can add and remove a user', async ({ page }) => {
     await page.reload();
     await expect(user2Row).toBeVisible();
 
+    saved = waitForWorkspaceSave(page);
     await user2Row.getByRole('button', { name: 'Remove' }).click();
+    await saved;
     await expect(user2Row).not.toBeVisible();
     await page.reload();
     await expect(user2Row).not.toBeVisible();
