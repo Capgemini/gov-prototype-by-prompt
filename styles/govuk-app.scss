@@ -26,8 +26,9 @@
         link-hover: #121a38,
         // G9
         link-active: #090b1b,
-        // G1
-        template-background: #f3f4f7,
+        // G0. White, so pages shorter than the screen have no grey gap below
+        // them now the footer is removed
+        template-background: #ffffff,
         // G0
         body-background: #ffffff,
         // G1
