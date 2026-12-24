@@ -212,3 +212,48 @@ test.describe('live prototype form submissions', () => {
         ).toBeVisible();
     });
 });
+
+test.describe('log out', () => {
+    test.beforeEach(async ({ page }) => {
+        await signIn(page);
+    });
+
+    test('signs the user out when the button is clicked', async ({ page }) => {
+        await page.goto('http://localhost:3001/user/manage-account');
+        await page.getByRole('button', { name: 'Log out' }).click();
+        await page.waitForURL('http://localhost:3001/user/sign-in');
+
+        await page.goto('http://localhost:3001/create');
+        await expect(
+            page.getByRole('heading', { name: 'You are not signed in' })
+        ).toBeVisible();
+    });
+
+    test('does not sign the user out with a GET request', async ({ page }) => {
+        const response = await page.request.get(
+            'http://localhost:3001/user/log-out',
+            { maxRedirects: 0 }
+        );
+        expect(response.status()).toBe(404);
+
+        await page.goto('http://localhost:3001/create');
+        await expect(
+            page.getByRole('textbox', { name: 'Describe the form or service' })
+        ).toBeVisible();
+    });
+
+    test('does not sign the user out without a CSRF token', async ({
+        page,
+    }) => {
+        const response = await page.request.post(
+            'http://localhost:3001/user/log-out',
+            { maxRedirects: 0 }
+        );
+        expect(response.status()).toBe(403);
+
+        await page.goto('http://localhost:3001/create');
+        await expect(
+            page.getByRole('textbox', { name: 'Describe the form or service' })
+        ).toBeVisible();
+    });
+});

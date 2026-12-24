@@ -51,12 +51,15 @@
       <p class="govuk-body">{{user.email}}</p>
 
       {% if isSelf %}
+        <form id="logOutForm" action="/user/log-out" method="post" novalidate>
+          <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+        </form>
         <div class="govuk-button-group">
           {{ govukButton({
             text: "Log out",
             classes: "govuk-button--secondary",
             type: "submit",
-            href: "/user/log-out",
+            attributes: { form: "logOutForm" },
             preventDoubleClick: true
           }) }}
         </div>
