@@ -10,7 +10,10 @@ export class WorkspaceModel {
         workspaceId: string
     ): Promise<boolean> {
         try {
-            const workspace = await Workspace.findById(workspaceId);
+            // Use $eq so that the ID can't be used as a query operator
+            const workspace = await Workspace.findById({
+                $eq: workspaceId,
+            });
             return workspace ? workspace.userIds.includes(userId) : false;
         } catch (error) {
             console.error('Error checking workspace access:', error);
@@ -60,7 +63,8 @@ export class WorkspaceModel {
      */
     static async getById(id: string): Promise<IWorkspace | null> {
         try {
-            return await Workspace.findById(id);
+            // Use $eq so that the ID can't be used as a query operator
+            return await Workspace.findById({ $eq: id });
         } catch (error) {
             console.error('Error getting workspace by ID:', error);
             throw error;
