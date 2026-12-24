@@ -211,7 +211,7 @@ export function getMultiPageBase(
               ]
             : []),
         `  <script type="module" src="/assets/js/form.js"></script>`,
-        `  <script type="module">`,
+        `  <script type="module"{% if cspNonce %} nonce="{{ cspNonce }}"{% endif %}>`,
         `    import { initAll } from '{{ assetPath }}/govuk-frontend.min.js'`,
         `    initAll()`,
         `  </script>`,

@@ -832,6 +832,7 @@ export function renderPrototypePage(
             pageContent.replace('{% extends "form-base.njk" %}', baseTemplate),
             {
                 backLinkHref: backLinkHref,
+                cspNonce: res.locals.cspNonce as string | undefined,
                 csrfToken: res.locals.csrfToken as string | undefined,
                 data: req.session.liveData[prototypeId] ?? {},
             }

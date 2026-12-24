@@ -7,6 +7,8 @@ import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import session from 'express-session';
 import helmet from 'helmet';
 import moment from 'moment';
+import crypto from 'node:crypto';
+import { ServerResponse } from 'node:http';
 import path from 'node:path';
 import * as nunjucks from 'nunjucks';
 
@@ -57,11 +59,29 @@ moment.locale('en-gb');
 const app = express();
 const PORT = 3001;
 
+// Create a nonce for each response, so that the content security policy can
+// allow the page's own inline scripts
+app.use((req: Request, res: Response, next: NextFunction) => {
+    res.locals.cspNonce = crypto.randomBytes(16).toString('base64');
+    next();
+});
+
 // Set security headers using Helmet
 const nodeEnv = envVars.NODE_ENV;
 app.use(
     helmet({
-        contentSecurityPolicy: false,
+        contentSecurityPolicy: {
+            directives: {
+                scriptSrc: [
+                    "'self'",
+                    (req, res: ServerResponse) =>
+                        `'nonce-${(res as Response).locals.cspNonce as string}'`,
+                ],
+                upgradeInsecureRequests: nodeEnv === 'production' ? [] : null,
+                // The JSON editor's linter runs in a worker created from a blob
+                workerSrc: ["'self'", 'blob:'],
+            },
+        },
         referrerPolicy: {
             policy: 'same-origin',
         },

@@ -81,7 +81,7 @@
 {% block bodyEnd %}
   {# Run JavaScript at end of the <body>, to avoid blocking the initial render. #}
   {{ super() }}
-  <script>
+  <script nonce="{{ cspNonce }}">
     // Reload the page if the user navigates back
     // This makes sure the submit button is re-enabled
     window.addEventListener("pageshow", function(event) {
