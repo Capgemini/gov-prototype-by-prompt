@@ -1,9 +1,7 @@
-import mongoose from 'mongoose';
+import mongoose, { ObjectId } from 'mongoose';
 import os from 'os';
 
-import { PrototypeModel } from '../../src/database/models/prototype-model';
-import { UserModel } from '../../src/database/models/user-model';
-import { WorkspaceModel } from '../../src/database/models/workspace-model';
+import { Prototype, User, Workspace } from '../../src/types/schemas';
 import {
     allPrototypes,
     allUsers,
@@ -34,23 +32,17 @@ export async function resetDatabase(): Promise<void> {
  * Store all the users, workspaces and prototypes from the mock test data.
  */
 export async function storeAllTestData(): Promise<void> {
-    for (const user of allUsers) {
-        await UserModel.store(user);
-    }
-    for (const workspace of allWorkspaces) {
-        await WorkspaceModel.store(workspace);
-    }
-    for (const prototype of allPrototypes) {
-        await PrototypeModel.store(prototype);
-    }
+    await User.bulkWrite(upsertOperations(allUsers));
+    await Workspace.bulkWrite(upsertOperations(allWorkspaces));
+    await Prototype.bulkWrite(upsertOperations(allPrototypes));
 }
 
 /**
  * Store user1 and their personal workspace, so that tests can sign in.
  */
 export async function storeUser1(): Promise<void> {
-    await UserModel.store(user1);
-    await WorkspaceModel.store(user1PersonalWorkspace);
+    await User.bulkWrite(upsertOperations([user1]));
+    await Workspace.bulkWrite(upsertOperations([user1PersonalWorkspace]));
 }
 
 async function connectToPlaywrightDb(): Promise<void> {
@@ -61,4 +53,14 @@ async function connectToPlaywrightDb(): Promise<void> {
     }
 
     await mongoose.connect(PLAYWRIGHT_MONGODB_URI, { runtimeAdapters: { os } });
+}
+
+/**
+ * Bulk write operations that insert the documents, or replace them if they
+ * already exist, so that test data can be stored more than once.
+ */
+function upsertOperations<T extends { _id: ObjectId }>(documents: T[]) {
+    return documents.map(({ _id, ...replacement }) => ({
+        replaceOne: { filter: { _id }, replacement, upsert: true },
+    }));
 }
