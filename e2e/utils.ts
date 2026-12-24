@@ -3,6 +3,21 @@ import { expect, Page } from '@playwright/test';
 import { user1 } from '../config/mockTestData';
 
 /**
+ * Create a prototype from the create page, using the mocked OpenAI response.
+ * @param {Page} page The Playwright page, which must be signed in.
+ * @returns {Promise<string>} The URL of the new prototype's page.
+ */
+export async function createPrototype(page: Page): Promise<string> {
+    await page.goto('http://localhost:3001/create');
+    await page
+        .getByRole('textbox', { name: 'Describe the form or service' })
+        .fill('prompt text');
+    await page.getByRole('button', { name: 'Create prototype' }).click();
+    await page.waitForURL('http://localhost:3001/prototype/*');
+    return page.url();
+}
+
+/**
  * Get the CSRF token from the meta tag on the current page.
  * @param {Page} page The Playwright page.
  * @returns {Promise<string>} The CSRF token.

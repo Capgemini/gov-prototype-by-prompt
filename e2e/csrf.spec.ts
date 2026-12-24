@@ -6,7 +6,7 @@ import {
     disconnectPlaywrightDb,
     resetDatabase,
 } from '../config/playwright/playwright-db';
-import { getCsrfToken, signIn } from './utils';
+import { createPrototype, getCsrfToken, signIn } from './utils';
 
 const invalidRequestMessage =
     'Sorry, we could not complete your request. Refresh the page and try again.';
@@ -158,14 +158,7 @@ test.describe('live prototype form submissions', () => {
     test.beforeEach(async ({ page }) => {
         await signIn(page);
 
-        // Create a prototype
-        await page.goto('http://localhost:3001/create');
-        await page
-            .getByRole('textbox', { name: 'Describe the form or service' })
-            .fill('prompt text');
-        await page.getByRole('button', { name: 'Create prototype' }).click();
-        await page.waitForURL('http://localhost:3001/prototype/*');
-        questionOneUrl = `${page.url()}/question-1`;
+        questionOneUrl = `${await createPrototype(page)}/question-1`;
 
         await page.goto(questionOneUrl);
     });
@@ -282,14 +275,7 @@ test.describe('live prototype data', () => {
         await signIn(page);
 
         // Create a prototype and answer the first question
-        await page.goto('http://localhost:3001/create');
-        await page
-            .getByRole('textbox', { name: 'Describe the form or service' })
-            .fill('prompt text');
-        await page.getByRole('button', { name: 'Create prototype' }).click();
-        await page.waitForURL('http://localhost:3001/prototype/*');
-        prototypeUrl = page.url();
-
+        prototypeUrl = await createPrototype(page);
         await page.goto(`${prototypeUrl}/question-1`);
         await page
             .getByRole('textbox', {
