@@ -1,6 +1,7 @@
 import express, { NextFunction, Request, Response } from 'express';
 import path from 'node:path';
 
+import { getAppStyles } from '../app-styles';
 import { getContentType, getHmrcAssetsVersion } from '../utils';
 
 export function setupStaticAssets(app: express.Express, dirname: string) {
@@ -17,6 +18,11 @@ export function setupStaticAssets(app: express.Express, dirname: string) {
         '/assets/mermaid',
         express.static(path.join(dirname, 'node_modules/mermaid/dist'))
     );
+
+    // Serve the app's own GOV.UK CSS, built from Sass with the Capgemini palette
+    app.get('/assets/css/govuk-app.css', (req: Request, res: Response) => {
+        res.type('text/css').send(getAppStyles(dirname));
+    });
 
     // Serve GOV.UK CSS and JS assets
     const govukAssets = [

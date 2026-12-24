@@ -72,6 +72,21 @@ describe('setupStaticAssets', () => {
         expect(Number(res.header['content-length'])).toBeGreaterThan(0);
     });
 
+    it('serves the app GOV.UK CSS compiled with the Capgemini palette', async () => {
+        const app = express();
+        setupStaticAssets(app, dirname);
+
+        const res = await request(app).get('/assets/css/govuk-app.css');
+        expect(res.statusCode).toBe(200);
+        expect(res.header['content-type']).toContain('text/css');
+        // Functional colours come from styles/govuk-app.scss
+        expect(res.text).toContain('--govuk-brand-colour: #0058ab');
+        // Hard-coded GOV.UK colours are re-pointed by styles/_palette-overrides.scss
+        expect(res.text).toContain(
+            'background-color:var(--govuk-success-colour)'
+        );
+    });
+
     it.each([
         /^hmrc-frontend-\d+\.\d+\.\d+\.min\.css$/,
         /^hmrc-frontend-\d+\.\d+\.\d+\.min\.js$/,
