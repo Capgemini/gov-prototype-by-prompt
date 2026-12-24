@@ -813,7 +813,6 @@ function generateField({
                 attributes: {
                     'invalid-passport-number': `Enter a valid passport number`,
                 },
-                autocomplete: 'passport-number',
                 id: 'passport-number',
                 inputmode: 'numeric',
                 label: {

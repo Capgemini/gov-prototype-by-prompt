@@ -1,7 +1,7 @@
 import mongoose, { ObjectId } from 'mongoose';
 import os from 'os';
 
-import { Prototype, User, Workspace } from '../../src/types/schemas';
+import { IUser, Prototype, User, Workspace } from '../../src/types/schemas';
 import {
     allPrototypes,
     allUsers,
@@ -48,6 +48,15 @@ export async function storeUser1(): Promise<void> {
     await connectToPlaywrightDb();
     await User.bulkWrite(upsertOperations([user1]));
     await Workspace.bulkWrite(upsertOperations([user1PersonalWorkspace]));
+}
+
+/**
+ * Update user1, e.g. to make them an admin. They must already be stored.
+ * @param {Partial<IUser>} updates The fields to update.
+ */
+export async function updateUser1(updates: Partial<IUser>): Promise<void> {
+    await connectToPlaywrightDb();
+    await User.updateOne({ email: user1.email }, updates);
 }
 
 async function connectToPlaywrightDb(): Promise<void> {

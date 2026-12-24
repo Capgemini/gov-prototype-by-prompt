@@ -1,4 +1,5 @@
-import { expect, Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, Page, test } from '@playwright/test';
 
 import { user1 } from '../config/mockTestData';
 
@@ -15,6 +16,62 @@ export async function createPrototype(page: Page): Promise<string> {
     await page.getByRole('button', { name: 'Create prototype' }).click();
     await page.waitForURL('/prototype/*');
     return page.url();
+}
+
+// The rules for WCAG 2.2 level AA, which includes the earlier versions
+const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+// Issues in the HTML that GOV.UK Frontend creates, which we can't fix. Each one
+// only applies to a single rule and component, so that other issues are found.
+const knownIssues = [
+    {
+        // Radios with conditional content have aria-expanded
+        className: 'govuk-radios__input',
+        failure: 'ARIA attribute is not allowed: aria-expanded=',
+        id: 'aria-allowed-attr',
+    },
+    {
+        // The enhanced file upload button is labelled by the question
+        className: 'govuk-file-upload-button',
+        failure:
+            'Text inside the element is not included in the accessible name',
+        id: 'label-content-name-mismatch',
+    },
+];
+
+/**
+ * Check that axe finds no WCAG 2.2 AA issues on the current page, including in
+ * any iframes, other than the known issues in GOV.UK Frontend. The full results
+ * are attached to the Playwright report.
+ * @param {Page} page The Playwright page.
+ */
+export async function expectNoAccessibilityIssues(page: Page): Promise<void> {
+    const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
+    await test.info().attach('axe-results', {
+        body: JSON.stringify(results, null, 2),
+        contentType: 'application/json',
+    });
+
+    // Only compare the useful details, so that failures are easy to read
+    const issues = results.violations.flatMap(({ help, helpUrl, id, nodes }) =>
+        nodes
+            .filter(
+                ({ failureSummary, html }) =>
+                    !knownIssues.some(
+                        (known) =>
+                            known.id === id &&
+                            html.includes(`class="${known.className}`) &&
+                            failureSummary?.includes(known.failure)
+                    )
+            )
+            .map(({ target }) => ({
+                element: target.join(' '),
+                help,
+                helpUrl,
+                id,
+            }))
+    );
+    expect(issues).toEqual([]);
 }
 
 /**

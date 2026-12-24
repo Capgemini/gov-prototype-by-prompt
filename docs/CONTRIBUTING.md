@@ -40,6 +40,8 @@ Please ensure that the prettier and the ESLint plugins have been installed for y
 
 We use the [Axe accessibility devtools extension](https://chromewebstore.google.com/detail/axe-devtools-web-accessib/lhdoppojpmngadmnindnejefpokejbdd) to check for and resolve any accessibility issues in the UI.
 
+The end-to-end tests also use [`@axe-core/playwright`](https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright) to check pages against WCAG 2.2 AA. If you add a page, add it to [`e2e/accessibility.spec.ts`](../e2e/accessibility.spec.ts). Automated checks can't find every accessibility issue, so please still check your changes manually.
+
 ### GitHub Code Quality and Code Scanning
 
 We use [GitHub Code Quality](https://docs.github.com/en/code-security/code-quality) to automatically check for issues that may impact reliability or maintainability, and [GitHub Code Scanning](https://docs.github.com/en/code-security/code-scanning) to automatically scan for potential security vulnerabilities and other errors. All issues identified in a pull request must be resolved (either fixed or dismissed) before it can be merged.
