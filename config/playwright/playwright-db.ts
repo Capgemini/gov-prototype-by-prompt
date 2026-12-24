@@ -26,6 +26,9 @@ export async function disconnectPlaywrightDb(): Promise<void> {
 export async function resetDatabase(): Promise<void> {
     await connectToPlaywrightDb();
     await mongoose.connection.db?.dropDatabase();
+    // Dropping the database also drops the indexes, so create the unique index
+    // on user emails again. The other indexes only affect performance.
+    await User.syncIndexes();
 }
 
 /**
