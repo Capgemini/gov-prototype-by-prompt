@@ -171,8 +171,15 @@ if (envVars.RATE_LIMITER_ENABLED) {
 // other than GET, HEAD and OPTIONS) and must be sent in the `_csrf` body field
 // or the `X-CSRF-Token` header.
 app.use(csurf());
+// Only create the token when it is read, e.g. when a page is rendered, rather
+// than on every request (health checks, JSON API calls, etc.)
 app.use((req: Request, res: Response, next: NextFunction) => {
-    res.locals.csrfToken = req.csrfToken();
+    let csrfToken: string | undefined;
+    Object.defineProperty(res.locals, 'csrfToken', {
+        configurable: true,
+        enumerable: true,
+        get: () => (csrfToken ??= req.csrfToken()),
+    });
     next();
 });
 
