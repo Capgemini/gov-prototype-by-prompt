@@ -104,6 +104,9 @@ test('can add and remove a user', async ({ page }) => {
     });
     await expect(user2Row).toBeVisible();
     await expect(page.getByText('Last updated today')).toBeVisible();
+    await expect(
+        user2Row.getByRole('button', { name: 'Remove' })
+    ).toBeEnabled();
     await page.reload();
     await expect(user2Row).toBeVisible();
 

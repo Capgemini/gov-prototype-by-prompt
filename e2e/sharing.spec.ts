@@ -43,6 +43,9 @@ test.describe('sharing tab', () => {
         await expect(
             page.getByText('Sharing settings saved').filter({ visible: true })
         ).toBeVisible();
+        await expect(
+            page.getByRole('button', { name: 'Copy public link' })
+        ).toBeEnabled();
 
         // Visit the prototype after signing out
         await page.context().clearCookies();

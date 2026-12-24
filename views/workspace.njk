@@ -245,6 +245,7 @@
             tableBody.querySelector("tr:nth-child(1) td").classList.add('display-none');  // Hide the "Not shared with any users" row
             document.querySelectorAll(".shared-with-users-table button").forEach(button => {
                 button.disabled = false;
+                button.removeAttribute('aria-disabled');
             });
             await saveWorkspace();
           } else {
@@ -266,6 +267,7 @@
         if (sharedWithUserButtons.length <= 2) {
             sharedWithUserButtons.forEach(button => {
               button.disabled = true;
+              button.setAttribute('aria-disabled', 'true');
             });
           }
         await saveWorkspace();
