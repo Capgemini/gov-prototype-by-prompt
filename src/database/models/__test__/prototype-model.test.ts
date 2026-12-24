@@ -173,6 +173,14 @@ describe('PrototypeModel', () => {
             expect(result).toBeNull();
         });
 
+        it('should reject a query operator instead of an ID', async () => {
+            const newPrototype = new Prototype(mockPrototype1);
+            await newPrototype.save();
+            await expect(
+                PrototypeModel.getById({ $ne: null } as unknown as string)
+            ).rejects.toThrow('Prototype ID must be a string');
+        });
+
         it('should throw when error occurs in getById', async () => {
             await expect(PrototypeModel.getById('invalid-id')).rejects.toThrow(
                 'Cast to ObjectId failed for value "invalid-id" (type string) at path "_id" for model "Prototype"'

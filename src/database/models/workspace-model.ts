@@ -10,6 +10,10 @@ export class WorkspaceModel {
         workspaceId: string
     ): Promise<boolean> {
         try {
+            // Reject objects, which could be run as a query operator
+            if (typeof workspaceId !== 'string') {
+                throw new TypeError('Workspace ID must be a string');
+            }
             const workspace = await Workspace.findById(workspaceId);
             return workspace ? workspace.userIds.includes(userId) : false;
         } catch (error) {
@@ -60,6 +64,10 @@ export class WorkspaceModel {
      */
     static async getById(id: string): Promise<IWorkspace | null> {
         try {
+            // Reject objects, which could be run as a query operator
+            if (typeof id !== 'string') {
+                throw new TypeError('Workspace ID must be a string');
+            }
             return await Workspace.findById(id);
         } catch (error) {
             console.error('Error getting workspace by ID:', error);

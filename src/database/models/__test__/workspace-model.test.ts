@@ -30,6 +30,16 @@ describe('WorkspaceModel', () => {
             ).toBe(true);
         });
 
+        it('should reject a query operator instead of a workspace ID', async () => {
+            const newWorkspace = new Workspace(mockWorkspace);
+            await newWorkspace.save();
+            await expect(
+                WorkspaceModel.canUserAccess(mockUserId.toString(), {
+                    $ne: null,
+                } as unknown as string)
+            ).rejects.toThrow('Workspace ID must be a string');
+        });
+
         it('should throw when error occurs in userCanAccess', async () => {
             await disconnectFromDatabase();
             await expect(
@@ -96,6 +106,21 @@ describe('WorkspaceModel', () => {
     describe('getById', () => {
         it('should return null when getById', async () => {
             expect(await WorkspaceModel.getById(workspaceId)).toEqual(null);
+        });
+
+        it('should return the workspace when getById', async () => {
+            const newWorkspace = new Workspace(mockWorkspace);
+            await newWorkspace.save();
+            const result = await WorkspaceModel.getById(workspaceId);
+            expect(result?.id).toBe(workspaceId);
+        });
+
+        it('should reject a query operator instead of an ID', async () => {
+            const newWorkspace = new Workspace(mockWorkspace);
+            await newWorkspace.save();
+            await expect(
+                WorkspaceModel.getById({ $ne: null } as unknown as string)
+            ).rejects.toThrow('Workspace ID must be a string');
         });
 
         it('should throw when error occurs in getById', async () => {
