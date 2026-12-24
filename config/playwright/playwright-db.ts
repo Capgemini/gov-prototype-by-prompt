@@ -21,29 +21,36 @@ export async function disconnectPlaywrightDb(): Promise<void> {
     }
 }
 
+/**
+ * Empty the database. Follow with storeUser1() or storeAllTestData() to add
+ * the test data that the tests need.
+ */
 export async function resetDatabase(): Promise<void> {
     await connectToPlaywrightDb();
     await mongoose.connection.db?.dropDatabase();
-    await UserModel.store(user1);
-    await WorkspaceModel.store(user1PersonalWorkspace);
 }
 
 /**
- * Store the other users, workspaces and prototypes from the mock test data,
- * after resetting the database with resetDatabase().
+ * Store all the users, workspaces and prototypes from the mock test data.
  */
 export async function storeAllTestData(): Promise<void> {
-    for (const user of allUsers.filter(({ id }) => id !== user1.id)) {
+    for (const user of allUsers) {
         await UserModel.store(user);
     }
-    for (const workspace of allWorkspaces.filter(
-        ({ id }) => id !== user1PersonalWorkspace.id
-    )) {
+    for (const workspace of allWorkspaces) {
         await WorkspaceModel.store(workspace);
     }
     for (const prototype of allPrototypes) {
         await PrototypeModel.store(prototype);
     }
+}
+
+/**
+ * Store user1 and their personal workspace, so that tests can sign in.
+ */
+export async function storeUser1(): Promise<void> {
+    await UserModel.store(user1);
+    await WorkspaceModel.store(user1PersonalWorkspace);
 }
 
 async function connectToPlaywrightDb(): Promise<void> {

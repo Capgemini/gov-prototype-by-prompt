@@ -9,6 +9,7 @@ import {
     disconnectPlaywrightDb,
     resetDatabase,
     storeAllTestData,
+    storeUser1,
 } from '../config/playwright/playwright-db';
 import { signIn } from './utils';
 
@@ -108,6 +109,7 @@ test('can open a prototype from the list', async ({ page }) => {
 
 test('message shown when there are no prototypes', async ({ page }) => {
     await resetDatabase();
+    await storeUser1();
     await page.reload();
 
     await expect(page.getByText('There are no prototypes.')).toBeVisible();

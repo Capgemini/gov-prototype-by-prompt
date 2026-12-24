@@ -4,6 +4,7 @@ import { user1 } from '../config/mockTestData';
 import {
     disconnectPlaywrightDb,
     resetDatabase,
+    storeUser1,
 } from '../config/playwright/playwright-db';
 
 const newUser = {
@@ -45,6 +46,7 @@ async function register(
 
 test.beforeEach(async ({ page }) => {
     await resetDatabase();
+    await storeUser1();
 
     await page.goto('http://localhost:3001/user/register');
 });

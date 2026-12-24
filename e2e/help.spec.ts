@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import {
     disconnectPlaywrightDb,
     resetDatabase,
+    storeUser1,
 } from '../config/playwright/playwright-db';
 import helpFiles from '../docs/help/help-files.json';
 import { signIn } from './utils';
@@ -11,6 +12,7 @@ const pages = helpFiles.help_files;
 
 test.beforeEach(async ({ page }) => {
     await resetDatabase();
+    await storeUser1();
     await signIn(page);
 });
 

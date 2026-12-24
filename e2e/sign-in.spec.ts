@@ -4,6 +4,7 @@ import { user1 } from '../config/mockTestData';
 import {
     disconnectPlaywrightDb,
     resetDatabase,
+    storeUser1,
 } from '../config/playwright/playwright-db';
 import { signIn } from './utils';
 
@@ -11,6 +12,7 @@ const nonExistentUserEmail = 'noneuser@testdomain.com';
 
 test.beforeEach(async ({ page }) => {
     await resetDatabase();
+    await storeUser1();
 
     await page.goto('http://localhost:3001/user/sign-in');
 });

@@ -5,6 +5,7 @@ import { prototypeData1, user1 } from '../config/mockTestData';
 import {
     disconnectPlaywrightDb,
     resetDatabase,
+    storeUser1,
 } from '../config/playwright/playwright-db';
 import { createPrototype, getCsrfToken, signIn } from './utils';
 
@@ -44,6 +45,7 @@ async function fetchSignIn(
 
 test.beforeEach(async () => {
     await resetDatabase();
+    await storeUser1();
 });
 
 test.afterAll(async () => {

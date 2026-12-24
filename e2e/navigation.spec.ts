@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import {
     disconnectPlaywrightDb,
     resetDatabase,
+    storeUser1,
 } from '../config/playwright/playwright-db';
 import { signIn } from './utils';
 
@@ -28,6 +29,7 @@ const menuLinks = [
 
 test.beforeEach(async () => {
     await resetDatabase();
+    await storeUser1();
 });
 
 test.afterAll(async () => {
