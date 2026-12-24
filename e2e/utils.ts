@@ -33,16 +33,22 @@ export async function getCsrfToken(page: Page): Promise<string> {
 }
 
 /**
- * Sign in as user1 using a request that includes a valid CSRF token.
+ * Sign in using a request that includes a valid CSRF token. All the mock test
+ * users have the password password123.
  * @param {Page} page The Playwright page.
+ * @param {object} [user] The user to sign in as, user1 by default.
+ * @param {string} user.email The user's email address.
  */
-export async function signIn(page: Page): Promise<void> {
+export async function signIn(
+    page: Page,
+    user: { email: string } = user1
+): Promise<void> {
     await page.goto('http://localhost:3001/user/sign-in');
     const response = await page.request.post(
         'http://localhost:3001/user/sign-in',
         {
             data: {
-                email: user1.email,
+                email: user.email,
                 password: 'password123',
             },
             headers: { 'X-CSRF-Token': await getCsrfToken(page) },
