@@ -15,13 +15,12 @@ Related issues:
 
 Before marking as ready for review, please check that you have:
 
-- [ ] Added appropriate and passing tests for the changes I made.
-- [ ] Not broken any existing functionality or tests.
-- [ ] Not introduced any new linting or formatting errors.
+- [ ] Added appropriate tests for the changes you have made.
+- [ ] Not broken any existing functionality.
 - [ ] Only added new dependencies that are necessary, do not introduce security vulnerabilities, and with tilde (~) version ranges.
-- [ ] Checked and resolved UI accessibility issues using Axe devtools. Unresolved issues are described above.
+- [ ] Checked and resolved UI accessibility issues using Axe devtools.
 - [ ] Updated the documentation if necessary.
 
-Check the [contributing guidelines](./docs/CONTRIBUTING.md) for more details.
+The GitHub Actions workflows must pass. Check the [contributing guidelines](./docs/CONTRIBUTING.md) for more details.
 
 ## Screenshots (if appropriate)

@@ -40,6 +40,8 @@ Please ensure that the prettier and the ESLint plugins have been installed for y
 
 We use the [Axe accessibility devtools extension](https://chromewebstore.google.com/detail/axe-devtools-web-accessib/lhdoppojpmngadmnindnejefpokejbdd) to check for and resolve any accessibility issues in the UI.
 
+The end-to-end tests also use [`@axe-core/playwright`](https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright) to check pages against WCAG 2.2 AA. If you add a page, add it to [`e2e/accessibility.spec.ts`](../e2e/accessibility.spec.ts); a test fails if a view or type of question is missing. Automated checks can't find every accessibility issue, so please still check your changes manually.
+
 ### GitHub Code Quality and Code Scanning
 
 We use [GitHub Code Quality](https://docs.github.com/en/code-security/code-quality) to automatically check for issues that may impact reliability or maintainability, and [GitHub Code Scanning](https://docs.github.com/en/code-security/code-scanning) to automatically scan for potential security vulnerabilities and other errors. All issues identified in a pull request must be resolved (either fixed or dismissed) before it can be merged.
@@ -48,11 +50,9 @@ We use [GitHub Code Quality](https://docs.github.com/en/code-security/code-quali
 
 Please ensure that your contribution:
 
-- Has appropriate and passing tests for the changes you made using Jest.
-- Does not break any existing functionality or tests.
-- Does not introduce any new linting or formatting errors.
+- Has appropriate tests for the changes you have made.
+- Does not break any existing functionality.
 - Only adds new dependencies that are necessary and do not introduce security vulnerabilities.
   - Dependency versions must use tilde (~) ranges in `package.json` to avoid breaking changes.
 - Includes use of the Axe accessibility devtools extension to check for and resolve any new accessibility issues.
-  - Unresolved issues should be documented in the pull request description.
 - Includes updates to the documentation and help guides if necessary.
