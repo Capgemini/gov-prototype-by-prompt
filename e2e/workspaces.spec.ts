@@ -97,7 +97,7 @@ test('can add and remove a user', async ({ page }) => {
     await page.goto(workspaceUrl);
     await expect(page.getByRole('button', { name: 'Remove' })).toBeDisabled();
 
-    await page.getByRole('combobox').fill(user2.email);
+    await page.getByLabel('Add a user to this workspace').fill(user2.email);
     await page.keyboard.press('Enter');
     const user2Row = page.getByRole('row', {
         name: `${user2.name} (${user2.email})`,
@@ -118,7 +118,9 @@ test('can add and remove a user', async ({ page }) => {
 
 test('error shown when adding a user who does not exist', async ({ page }) => {
     await page.goto(workspaceUrl);
-    await page.getByRole('combobox').fill('nobody@example.com');
+    await page
+        .getByLabel('Add a user to this workspace')
+        .fill('nobody@example.com');
     await page.keyboard.press('Enter');
 
     await expect(

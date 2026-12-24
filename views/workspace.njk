@@ -53,11 +53,12 @@
       {% elif ws %}
         <h2 class="govuk-heading-m">Users in this workspace</h2>
         <div class="govuk-form-group">
-          <div id="event-name-hint" class="govuk-hint">
+          <label class="govuk-label govuk-label--s" for="userToAdd">Add a user to this workspace</label>
+          <div id="userToAdd-hint" class="govuk-hint">
             Press the Enter key to add a user
           </div>
           <div class="govuk-input__wrapper">
-            <input class="govuk-input" list="allUsers" id="userToAdd" name="userToAdd" autocomplete="off" />
+            <input class="govuk-input" list="allUsers" id="userToAdd" name="userToAdd" autocomplete="off" aria-describedby="userToAdd-hint" />
             <datalist id="allUsers" >
               {% for user in allUsers %}
                 <option value="{{ user.email }}" data-user-id="{{ user.id }}" data-user-name="{{ user.name }}">{{ user.name }}</option>
