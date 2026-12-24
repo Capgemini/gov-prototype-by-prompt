@@ -178,7 +178,7 @@ describe('PrototypeModel', () => {
             await newPrototype.save();
             await expect(
                 PrototypeModel.getById({ $ne: null } as unknown as string)
-            ).rejects.toThrow('Cast to ObjectId failed');
+            ).rejects.toThrow('Prototype ID must be a string');
         });
 
         it('should throw when error occurs in getById', async () => {

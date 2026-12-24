@@ -97,8 +97,11 @@ export class PrototypeModel {
      */
     static async getById(id: string): Promise<IPrototypeData | null> {
         try {
-            // Use $eq so that the ID can't be used as a query operator
-            return await Prototype.findById({ $eq: id });
+            // Reject objects, which could be run as a query operator
+            if (typeof id !== 'string') {
+                throw new TypeError('Prototype ID must be a string');
+            }
+            return await Prototype.findById(id);
         } catch (error) {
             console.error('Error getting prototype by ID:', error);
             throw error;

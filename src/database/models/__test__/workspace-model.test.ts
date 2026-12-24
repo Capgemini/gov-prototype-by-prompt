@@ -37,7 +37,7 @@ describe('WorkspaceModel', () => {
                 WorkspaceModel.canUserAccess(mockUserId.toString(), {
                     $ne: null,
                 } as unknown as string)
-            ).rejects.toThrow('Cast to ObjectId failed');
+            ).rejects.toThrow('Workspace ID must be a string');
         });
 
         it('should throw when error occurs in userCanAccess', async () => {
@@ -120,7 +120,7 @@ describe('WorkspaceModel', () => {
             await newWorkspace.save();
             await expect(
                 WorkspaceModel.getById({ $ne: null } as unknown as string)
-            ).rejects.toThrow('Cast to ObjectId failed');
+            ).rejects.toThrow('Workspace ID must be a string');
         });
 
         it('should throw when error occurs in getById', async () => {
