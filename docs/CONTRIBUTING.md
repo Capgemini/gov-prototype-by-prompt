@@ -50,11 +50,9 @@ We use [GitHub Code Quality](https://docs.github.com/en/code-security/code-quali
 
 Please ensure that your contribution:
 
-- Has appropriate and passing tests for the changes you made using Jest.
-- Does not break any existing functionality or tests.
-- Does not introduce any new linting or formatting errors.
+- Has appropriate tests for the changes you have made.
+- Does not break any existing functionality.
 - Only adds new dependencies that are necessary and do not introduce security vulnerabilities.
   - Dependency versions must use tilde (~) ranges in `package.json` to avoid breaking changes.
 - Includes use of the Axe accessibility devtools extension to check for and resolve any new accessibility issues.
-  - Unresolved issues should be documented in the pull request description.
 - Includes updates to the documentation and help guides if necessary.
