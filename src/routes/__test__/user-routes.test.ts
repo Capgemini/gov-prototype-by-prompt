@@ -234,6 +234,33 @@ describe('registerUser', () => {
         ],
         [
             {
+                email: 'test user@example.com',
+                name: 'Test',
+                password1: '',
+                password2: '',
+            },
+            'Enter an email address in the correct format, like name@example.com',
+        ],
+        [
+            {
+                email: 'test@example..com',
+                name: 'Test',
+                password1: '',
+                password2: '',
+            },
+            'Enter an email address in the correct format, like name@example.com',
+        ],
+        [
+            {
+                email: '!@'.repeat(50_000),
+                name: 'Test',
+                password1: '',
+                password2: '',
+            },
+            'Enter an email address in the correct format, like name@example.com',
+        ],
+        [
+            {
                 email: 'test@example.com',
                 name: 'Test',
                 password1: 'abc',
