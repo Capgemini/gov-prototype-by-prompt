@@ -1,9 +1,14 @@
-import mongoose from 'mongoose';
+import mongoose, { ObjectId } from 'mongoose';
 import os from 'os';
 
-import { UserModel } from '../../src/database/models/user-model';
-import { WorkspaceModel } from '../../src/database/models/workspace-model';
-import { user1, user1PersonalWorkspace } from '../mockTestData';
+import { Prototype, User, Workspace } from '../../src/types/schemas';
+import {
+    allPrototypes,
+    allUsers,
+    allWorkspaces,
+    user1,
+    user1PersonalWorkspace,
+} from '../mockTestData';
 import { PLAYWRIGHT_MONGODB_URI } from './playwright-test-env';
 
 export async function disconnectPlaywrightDb(): Promise<void> {
@@ -14,11 +19,35 @@ export async function disconnectPlaywrightDb(): Promise<void> {
     }
 }
 
+/**
+ * Empty the database. Follow with storeUser1() or storeAllTestData() to add
+ * the test data that the tests need.
+ */
 export async function resetDatabase(): Promise<void> {
     await connectToPlaywrightDb();
     await mongoose.connection.db?.dropDatabase();
-    await UserModel.store(user1);
-    await WorkspaceModel.store(user1PersonalWorkspace);
+    // Dropping the database also drops the indexes, so create the unique index
+    // on user emails again. The other indexes only affect performance.
+    await User.syncIndexes();
+}
+
+/**
+ * Store all the users, workspaces and prototypes from the mock test data.
+ */
+export async function storeAllTestData(): Promise<void> {
+    await connectToPlaywrightDb();
+    await User.bulkWrite(upsertOperations(allUsers));
+    await Workspace.bulkWrite(upsertOperations(allWorkspaces));
+    await Prototype.bulkWrite(upsertOperations(allPrototypes));
+}
+
+/**
+ * Store user1 and their personal workspace, so that tests can sign in.
+ */
+export async function storeUser1(): Promise<void> {
+    await connectToPlaywrightDb();
+    await User.bulkWrite(upsertOperations([user1]));
+    await Workspace.bulkWrite(upsertOperations([user1PersonalWorkspace]));
 }
 
 async function connectToPlaywrightDb(): Promise<void> {
@@ -29,4 +58,14 @@ async function connectToPlaywrightDb(): Promise<void> {
     }
 
     await mongoose.connect(PLAYWRIGHT_MONGODB_URI, { runtimeAdapters: { os } });
+}
+
+/**
+ * Bulk write operations that insert the documents, or replace them if they
+ * already exist, so that test data can be stored more than once.
+ */
+function upsertOperations<T extends { _id: ObjectId }>(documents: T[]) {
+    return documents.map(({ _id, ...replacement }) => ({
+        replaceOne: { filter: { _id }, replacement, upsert: true },
+    }));
 }

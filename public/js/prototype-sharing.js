@@ -99,6 +99,12 @@ const saveSharingSettings = async function () {
         .then(async (response) => {
             const responseJson = await response.json();
             copyPublicLinkButton.disabled = !data.livePrototypePublic;
+            // GOV.UK Frontend renders disabled buttons with aria-disabled too
+            if (data.livePrototypePublic) {
+                copyPublicLinkButton.removeAttribute('aria-disabled');
+            } else {
+                copyPublicLinkButton.setAttribute('aria-disabled', 'true');
+            }
             // If response is OK, show success, otherwise show error
             if (response.ok) {
                 Array.from(sharingLastUpdateds).forEach((element) => {

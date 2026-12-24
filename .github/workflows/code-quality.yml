@@ -167,9 +167,14 @@ jobs:
                   label: code-coverage/jest
 
     playwright-e2e-tests:
+        name: playwright-e2e-tests (${{ matrix.project }})
         needs: setup
         timeout-minutes: 60
         runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                project: [chromium, firefox, webkit]
 
         steps:
             - name: Checkout repository
@@ -185,7 +190,7 @@ jobs:
               uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
                   path: ~/.cache/ms-playwright
-                  key: ${{ runner.os }}-playwright-browsers-${{ hashFiles('**/package-lock.json') }}
+                  key: ${{ runner.os }}-playwright-${{ matrix.project }}-${{ hashFiles('**/package-lock.json') }}
             - name: Set up Node.js
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
@@ -196,15 +201,15 @@ jobs:
               if: steps.cache-node-modules.outputs.cache-hit != 'true'
               run: npm ci --ignore-scripts
 
-            - name: Install Playwright browsers
-              run: npx playwright install --with-deps
+            - name: Install Playwright browser
+              run: npx playwright install --with-deps ${{ matrix.project }}
             - name: Run Playwright tests
-              run: npm run test:e2e
+              run: npm run test:e2e:all-browsers -- --project=${{ matrix.project }}
             - name: Upload Playwright report
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: ${{ !cancelled() }}
               with:
-                  name: playwright-report
+                  name: playwright-report-${{ matrix.project }}
                   path: playwright-report/
                   retention-days: 30
 
